@@ -22,6 +22,9 @@ export async function SiteHeader() {
           <Link href="/#faq" className="hidden text-muted-foreground hover:text-foreground md:inline">
             FAQ
           </Link>
+          <Link href="/pricing" className="text-muted-foreground hover:text-foreground">
+            Pricing
+          </Link>
           {signedIn ? (
             <Link href="/dashboard" className="font-semibold text-foreground hover:text-primary">
               Dashboard
@@ -54,6 +57,7 @@ export async function SiteFooter() {
           <span className="font-semibold text-foreground">FocusSmith</span> · Built by Srinivas Thomala
         </div>
         <div className="flex flex-wrap gap-5">
+          <Link href="/pricing" className="hover:text-foreground">Pricing</Link>
           <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
           <Link href="/terms" className="hover:text-foreground">Terms</Link>
           <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-foreground">

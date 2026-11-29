@@ -28,7 +28,7 @@ def make_client(db_session):
 
 def test_email_is_unknown_until_the_dashboard_syncs(make_client):
     client = make_client({"sub": TEST_USER, "email": "me@example.com"})
-    assert client.get("/me").json() == {"email": None}
+    assert client.get("/me").json() == {"email": None, "plan": "free"}
 
 
 def test_sync_stores_the_token_email_and_keeps_settings(make_client, db_session):
@@ -36,8 +36,8 @@ def test_sync_stores_the_token_email_and_keeps_settings(make_client, db_session)
     db_session.commit()
     client = make_client({"sub": TEST_USER, "email": "me@example.com"})
 
-    assert client.post("/me/sync").json() == {"email": "me@example.com"}
-    assert client.get("/me").json() == {"email": "me@example.com"}
+    assert client.post("/me/sync").json() == {"email": "me@example.com", "plan": "free"}
+    assert client.get("/me").json() == {"email": "me@example.com", "plan": "free"}
     row = db_session.get(UserSettings, TEST_USER)
     assert row.blocklist == '["reddit.com"]' and row.blocking_mode == "always"
 
@@ -52,7 +52,7 @@ def test_sync_creates_a_default_row_for_new_users(make_client, db_session):
 def test_body_cannot_set_the_email(make_client):
     client = make_client({"sub": TEST_USER, "email": "real@example.com"})
     client.post("/me/sync", json={"email": "someone-else@example.com"})
-    assert client.get("/me").json() == {"email": "real@example.com"}
+    assert client.get("/me").json() == {"email": "real@example.com", "plan": "free"}
 
 
 def test_extension_key_cannot_sync(anon_client):

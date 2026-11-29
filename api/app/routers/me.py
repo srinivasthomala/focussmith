@@ -12,18 +12,20 @@ from sqlalchemy.orm import Session
 from app.auth import get_current_user, get_current_web_claims
 from app.database import get_db
 from app.db_models import UserSettings
+from app.plans import get_plan
 
 router = APIRouter(prefix="/me", tags=["me"])
 
 
 class MeResponse(BaseModel):
     email: str | None
+    plan: str = "free"
 
 
 @router.get("", response_model=MeResponse)
 def get_me(user_id: str = Depends(get_current_user), db: Session = Depends(get_db)) -> MeResponse:
     row = db.get(UserSettings, user_id)
-    return MeResponse(email=row.email if row else None)
+    return MeResponse(email=row.email if row else None, plan=get_plan(db, user_id))
 
 
 @router.post("/sync", response_model=MeResponse)
@@ -39,4 +41,4 @@ def sync_me(claims: dict = Depends(get_current_web_claims), db: Session = Depend
     elif row.email != email:
         row.email = email
         db.commit()
-    return MeResponse(email=email)
+    return MeResponse(email=email, plan=get_plan(db, user_id))

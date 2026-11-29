@@ -23,6 +23,7 @@ from app.auth import get_current_user
 from app.config import get_settings
 from app.database import get_db
 from app.db_models import AgentPendingAction, AgentRun
+from app.plans import PRO, get_plan, limits_for
 from app.routers.settings import load_settings, save_settings
 from app.timezones import day_range_utc, get_user_timezone, local_today
 
@@ -83,6 +84,7 @@ class QuotaResponse(BaseModel):
     limit: int
     remainingToday: int
     enabled: bool
+    plan: str = "free"
 
 
 def get_agent_client() -> anthropic.Anthropic:
@@ -101,8 +103,7 @@ def _iso(dt: datetime) -> str:
 _COUNTED = ("running", "ok", "limit", "truncated", "refusal")
 
 
-def _used_today(db: Session, user_id: str, tz: tzinfo) -> int:
-    start, _ = day_range_utc(local_today(tz), local_today(tz), tz)
+def _used_since(db: Session, user_id: str, start: datetime) -> int:
     return db.scalar(
         select(func.count())
         .select_from(AgentRun)
@@ -112,6 +113,26 @@ def _used_today(db: Session, user_id: str, tz: tzinfo) -> int:
             AgentRun.status.in_(_COUNTED),
         )
     ) or 0
+
+
+def _used_today(db: Session, user_id: str, tz: tzinfo) -> int:
+    start, _ = day_range_utc(local_today(tz), local_today(tz), tz)
+    return _used_since(db, user_id, start)
+
+
+def _used_this_month(db: Session, user_id: str, tz: tzinfo) -> int:
+    first = local_today(tz).replace(day=1)
+    start, _ = day_range_utc(first, first, tz)
+    return _used_since(db, user_id, start)
+
+
+def remaining_questions(db: Session, user_id: str, tz: tzinfo, plan: str) -> tuple[int, int]:
+    """(daily limit, questions left today), counting Pro's monthly cap too."""
+    lim = limits_for(plan)
+    left = lim.coach_daily - _used_today(db, user_id, tz)
+    if lim.coach_monthly is not None:
+        left = min(left, lim.coach_monthly - _used_this_month(db, user_id, tz))
+    return lim.coach_daily, max(0, left)
 
 
 def _reserve_run(db: Session, user_id: str, tz: tzinfo, question: str, model: str) -> AgentRun:
@@ -128,11 +149,17 @@ def _reserve_run(db: Session, user_id: str, tz: tzinfo, question: str, model: st
         .select_from(AgentRun)
         .where(AgentRun.created_at >= utc_midnight, AgentRun.status.in_(_COUNTED))
     )
+    plan = get_plan(db, user_id)
+    lim = limits_for(plan)
     detail = None
     if global_count > s.agent_daily_limit_global:
         detail = "The focus coach is very busy today. Please try again tomorrow."
-    elif _used_today(db, user_id, tz) > s.agent_daily_limit_per_user:
-        detail = f"You've used all {s.agent_daily_limit_per_user} questions for today. They reset at midnight."
+    elif _used_today(db, user_id, tz) > lim.coach_daily:
+        detail = f"You've used all {lim.coach_daily} questions for today. They reset at midnight."
+        if plan != PRO:
+            detail += " FocusSmith Pro gives you more questions every day."
+    elif lim.coach_monthly is not None and _used_this_month(db, user_id, tz) > lim.coach_monthly:
+        detail = f"You've used all {lim.coach_monthly} questions for this month. They reset on the 1st."
     if detail:
         db.delete(run)
         db.commit()
@@ -175,12 +202,9 @@ def agent_quota(
     tz: tzinfo = Depends(get_user_timezone),
 ) -> QuotaResponse:
     s = get_settings()
-    used = _used_today(db, user_id, tz)
-    return QuotaResponse(
-        limit=s.agent_daily_limit_per_user,
-        remainingToday=max(0, s.agent_daily_limit_per_user - used),
-        enabled=bool(s.anthropic_api_key),
-    )
+    plan = get_plan(db, user_id)
+    limit, left = remaining_questions(db, user_id, tz, plan)
+    return QuotaResponse(limit=limit, remainingToday=left, enabled=bool(s.anthropic_api_key), plan=plan)
 
 
 @router.post("/chat", response_model=ChatResponse)
@@ -232,7 +256,7 @@ def agent_chat(
         status=result.status,
         runId=run.id,
         pendingActions=[_action_out(a) for a in toolbox.pending_actions],
-        remainingToday=max(0, s.agent_daily_limit_per_user - _used_today(db, user_id, tz)),
+        remainingToday=remaining_questions(db, user_id, tz, get_plan(db, user_id))[1],
     )
 
 

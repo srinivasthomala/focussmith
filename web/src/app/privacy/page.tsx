@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy Policy" updated="November 7, 2026">
+    <LegalPage title="Privacy Policy" updated="November 29, 2026">
       <p>
         FocusSmith is a focus timer and site blocker made of a Chrome extension, a web dashboard and an API. This
         policy explains what data it collects, why, and the choices you have. The short version: we collect only
@@ -76,6 +76,10 @@ export default function Privacy() {
         <li>Fly.io, for the API servers.</li>
         <li>Vercel, for the website.</li>
         <li>Anthropic, for the AI features.</li>
+        <li>
+          Dodo Payments, if you subscribe to Pro. Dodo collects your payment details directly; we only receive your
+          email, plan and subscription status.
+        </li>
       </ul>
       <p>We do not sell your data, share it with advertisers, or use it to build profiles for ads.</p>
 

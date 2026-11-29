@@ -17,10 +17,11 @@ class Settings(BaseSettings):
     # Optional — enables real AI summaries via Anthropic Claude. When unset, the
     # API serves a deterministic fallback so the demo still works.
     anthropic_api_key: str = ""
-    anthropic_model: str = "claude-opus-4-8"
+    anthropic_model: str = "claude-sonnet-5-5"
 
     # Abuse guards for the public demo (only real Claude calls count against these).
-    ai_daily_generation_limit: int = 50  # hard ceiling per UTC day across all users
+    # Hard ceiling per UTC day across all users: a cost backstop, not a plan limit.
+    ai_daily_generation_limit: int = 500
     # Max generations per signed-in user within the window. Keyed on the user,
     # not the IP: headers like X-Forwarded-For are client-controlled, and web
     # traffic reaches the API through Vercel, so IPs are shared anyway. The old
@@ -38,6 +39,13 @@ class Settings(BaseSettings):
     agent_daily_limit_per_user: int = 5  # questions per user per local day
     agent_daily_limit_global: int = 500  # hard ceiling per UTC day, all users
     agent_max_steps: int = 6  # Claude calls per question (tool round trips)
+    # Pro plan limits (Free uses agent_daily_limit_per_user and
+    # summary_daily_limit_free). The monthly cap bounds the worst-case AI cost
+    # of one Pro subscription well below its price.
+    agent_daily_limit_pro: int = 30
+    agent_monthly_limit_pro: int = 500
+    summary_daily_limit_free: int = 1  # AI summaries per user per local day
+    summary_daily_limit_pro: int = 10
     agent_deadline_seconds: float = 45.0  # wall clock per question
     agent_max_output_tokens: int = 12000  # summed across a question's calls
 
@@ -53,6 +61,19 @@ class Settings(BaseSettings):
     # Server-only admin key (sb_secret_... or a legacy service_role JWT). Only
     # used to delete a user's sign-in when they delete their account.
     supabase_secret_key: str = ""
+
+    # Billing. BILLING_PROVIDER picks the payment provider; only "dodo" exists
+    # today, and app/billing/ keeps provider code behind one small interface so
+    # Paddle or Stripe can be added without touching plans or routes. Checkout
+    # stays switched off until the provider's keys and product ids are set.
+    billing_provider: str = "dodo"
+    dodo_api_key: str = ""
+    dodo_webhook_secret: str = ""  # whsec_... from the Dodo dashboard
+    dodo_environment: str = "test"  # "test" or "live"
+    dodo_product_monthly: str = ""  # product id of the $4.99/month plan
+    dodo_product_yearly: str = ""  # product id of the $39.99/year plan
+    # Where checkout and the billing portal send people back to.
+    web_base_url: str = "https://focussmith.com"
 
     @property
     def supabase_jwks_url(self) -> str:

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FocusSmith",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Block distracting sites during focus sessions of any length, and see your focus stats and AI insights on your dashboard.",
   "permissions": [
     "storage",

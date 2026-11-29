@@ -23,8 +23,10 @@ from app.db_models import (
     AIGenerationEvent,
     AISummary,
     ApiKey,
+    Subscription,
     UserSettings,
 )
+from app.plans import is_pro
 
 log = logging.getLogger(__name__)
 
@@ -38,6 +40,7 @@ USER_TABLES = (
     UserSettings,
     AgentRun,
     AgentPendingAction,
+    Subscription,
 )
 
 
@@ -75,6 +78,15 @@ def delete_account(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Account deletion isn't available right now. Please contact support.",
+        )
+
+    # Deleting the account doesn't stop the provider from charging, so an
+    # active plan must be cancelled first (Settings > Manage billing).
+    sub = db.get(Subscription, user_id)
+    if is_pro(sub) and not sub.cancel_at_period_end:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Please cancel your FocusSmith Pro plan in Manage billing first, then delete your account.",
         )
 
     try:

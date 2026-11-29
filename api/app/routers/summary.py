@@ -16,7 +16,8 @@ from app.db_models import (
     activity_log_to_log_entry,
 )
 from app.models import SummaryRequest, SummaryResponse
-from app.timezones import day_range_utc, get_user_timezone
+from app.plans import PRO, get_plan, limits_for
+from app.timezones import day_range_utc, get_user_timezone, local_today
 
 router = APIRouter()
 
@@ -38,7 +39,18 @@ def _iso(dt: datetime) -> str:
     return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-def _reserve_generation(db: Session, user_id: str, client_ip: str) -> AIGenerationEvent:
+def summaries_used_today(db: Session, user_id: str, tz: tzinfo) -> int:
+    start, _ = day_range_utc(local_today(tz), local_today(tz), tz)
+    return db.scalar(
+        select(func.count())
+        .select_from(AIGenerationEvent)
+        .where(AIGenerationEvent.user_id == user_id, AIGenerationEvent.created_at >= start)
+    ) or 0
+
+
+def _reserve_generation(
+    db: Session, user_id: str, client_ip: str, tz: tzinfo = timezone.utc
+) -> AIGenerationEvent:
     """Claim one slot under the global daily cap and the per-user limit, or 429.
 
     The slot is inserted and committed *before* counting, so concurrent
@@ -69,9 +81,16 @@ def _reserve_generation(db: Session, user_id: str, client_ip: str) -> AIGenerati
         )
     )
 
+    plan = get_plan(db, user_id)
+    plan_limit = limits_for(plan).summary_daily
     detail = None
     if daily_count > settings.ai_daily_generation_limit:
         detail = "Daily AI summary limit reached. Showing the standard summary instead."
+    elif summaries_used_today(db, user_id, tz) > plan_limit:
+        noun = "summary" if plan_limit == 1 else "summaries"
+        detail = f"You've used today's {plan_limit} AI {noun}. It resets at midnight."
+        if plan != PRO:
+            detail += " FocusSmith Pro gives you up to 10 a day."
     elif user_count > settings.ai_rate_limit_per_user:
         detail = "You're generating summaries too quickly. Please try again later."
     if detail:
@@ -131,7 +150,7 @@ def generate_summary_endpoint(
         aggregate_stats(logs).entry_count > 0 and bool(settings.anthropic_api_key)
     )
     reservation = (
-        _reserve_generation(db, user_id, _client_ip(request)) if will_call_claude else None
+        _reserve_generation(db, user_id, _client_ip(request), tz) if will_call_claude else None
     )
 
     try:

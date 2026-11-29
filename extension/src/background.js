@@ -156,6 +156,7 @@ async function handleMessage(request, sendResponse) {
         lastCompleted: recentCompletion(),
         hasApiKey: Boolean(await getApiKey()),
         accountEmail: await getAccountEmail(),
+        accountPlan: await getAccountPlan(),
       });
       // Opportunistically refresh settings when the popup opens (non-blocking).
       fetchSettings();
@@ -450,14 +451,27 @@ function setAccountEmail(email) {
   return new Promise((resolve) => chrome.storage.local.set({ accountEmail: email || '' }, resolve));
 }
 
-// Look the email up when it's unknown (throttled), or right away with force.
+// 'free' or 'pro', for the popup's Pro badge. Comes from the same GET /me.
+function getAccountPlan() {
+  return new Promise((resolve) => {
+    chrome.storage.local.get(['accountPlan'], (r) => resolve(r.accountPlan || 'free'));
+  });
+}
+
+function setAccountPlan(plan) {
+  return new Promise((resolve) => chrome.storage.local.set({ accountPlan: plan || 'free' }, resolve));
+}
+
+// Look the account up at most every few minutes (the plan can change after an
+// upgrade), or right away with force.
 async function refreshAccount(force = false) {
   const apiKey = await getApiKey();
   if (!apiKey) {
     await setAccountEmail('');
+    await setAccountPlan('free');
     return;
   }
-  if (!force && ((await getAccountEmail()) || Date.now() - lastAccountCheck < ACCOUNT_RECHECK_MS)) {
+  if (!force && Date.now() - lastAccountCheck < ACCOUNT_RECHECK_MS) {
     return;
   }
   lastAccountCheck = Date.now();
@@ -467,9 +481,11 @@ async function refreshAccount(force = false) {
     });
     if (response.status === 401) {
       await setAccountEmail('');
+      await setAccountPlan('free');
     } else if (response.ok) {
       const data = await response.json();
       await setAccountEmail(data.email || '');
+      await setAccountPlan(data.plan === 'pro' ? 'pro' : 'free');
     }
   } catch (error) {
     // Offline: keep what we had and try again later.

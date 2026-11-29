@@ -2,7 +2,7 @@
 
 How to run the full FocusSmith stack (PostgreSQL, FastAPI, Next.js, Chrome extension) on your machine, plus how the production deployment is wired.
 
-> Just want to try it? Use the **[live demo](https://focussmith.com)** and the **[packaged extension](https://github.com/srinivasthomala/focussmith/releases/latest)**. No local setup needed.
+> Just want to try it? Use the **[live demo](https://focussmith.com)** and the **[extension from the Chrome Web Store](https://chromewebstore.google.com/detail/focussmith/elagffoakelhikiabnhpchmencfncidm)**. No local setup needed.
 
 ## Prerequisites
 
@@ -98,10 +98,15 @@ See the [README](README.md#architecture) for the production diagram.
 | `SUPABASE_URL` | Yes | Supabase project URL; JWKS endpoint used to verify dashboard tokens |
 | `SUPABASE_JWT_SECRET` | No | Legacy HS256 fallback for projects not using asymmetric keys |
 | `ANTHROPIC_API_KEY` | No | Enables real Claude summaries (fallback summary when unset) |
-| `ANTHROPIC_MODEL` | No | Defaults to `claude-opus-4-8` |
-| `AI_DAILY_GENERATION_LIMIT`, `AI_RATE_LIMIT_PER_USER`, `AI_RATE_LIMIT_WINDOW_SECONDS` | No | Abuse guards on Claude calls (defaults: 50/day across all users, 5 per user per hour) |
+| `ANTHROPIC_MODEL` | No | Defaults to `claude-sonnet-5-5` |
+| `AI_DAILY_GENERATION_LIMIT`, `AI_RATE_LIMIT_PER_USER`, `AI_RATE_LIMIT_WINDOW_SECONDS` | No | Abuse guards on Claude calls (defaults: 500/day across all users, 5 per user per hour) |
 | `AGENT_MODEL`, `AGENT_EFFORT` | No | Focus Coach agent model and effort (defaults: `claude-haiku-5-5`, `medium`). Needs `ANTHROPIC_API_KEY` |
 | `AGENT_DAILY_LIMIT_PER_USER`, `AGENT_DAILY_LIMIT_GLOBAL`, `AGENT_MAX_STEPS`, `AGENT_DEADLINE_SECONDS`, `AGENT_MAX_OUTPUT_TOKENS` | No | Agent guards (defaults: 5 questions/user/day, 500/day total, 6 steps, 45s, 12k output tokens per question) |
+| `AGENT_DAILY_LIMIT_PRO`, `AGENT_MONTHLY_LIMIT_PRO`, `SUMMARY_DAILY_LIMIT_FREE`, `SUMMARY_DAILY_LIMIT_PRO` | No | Plan limits (defaults: Pro 30 questions/day and 500/month; AI summaries 1/day on Free, 10/day on Pro) |
+| `BILLING_PROVIDER` | No | Payment provider; `dodo` (default) is the only one so far. Provider code lives in `api/app/billing/` |
+| `DODO_API_KEY`, `DODO_WEBHOOK_SECRET`, `DODO_PRODUCT_MONTHLY`, `DODO_PRODUCT_YEARLY` | For Pro | Dodo Payments keys and the two product ids. Checkout stays off until all four are set |
+| `DODO_ENVIRONMENT` | No | `test` (default) or `live` |
+| `WEB_BASE_URL` | No | Where checkout and the billing portal return to; defaults to `https://focussmith.com` |
 | `CORS_ALLOWED_ORIGINS` | No | Comma-separated origins; defaults to `http://localhost:3000` |
 
 **Web (`web/.env.local`)**
@@ -111,6 +116,8 @@ See the [README](README.md#architecture) for the production diagram.
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase publishable key |
 | `API_URL` | No | Server-side proxy target; defaults to `http://localhost:8000` |
+| `NEXT_PUBLIC_BILLING_ENABLED` | No | `true` shows the Upgrade buttons; otherwise Pro shows "Coming soon" |
+| `NEXT_PUBLIC_CHROME_STORE_URL` | No | Overrides the built-in Chrome Web Store link; set it empty to point downloads at the GitHub release |
 
 ## Tests and CI
 

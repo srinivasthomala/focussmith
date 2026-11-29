@@ -11,6 +11,7 @@ import anthropic
 import httpx
 import pytest
 
+import app.plans as plans
 import app.routers.agent as agent_router
 from app.agent.loop import AgentLimits, run_agent
 from app.agent.tools import TOOL_DEFINITIONS, Toolbox
@@ -269,6 +270,7 @@ def agent_env(monkeypatch):
     """Turn the agent on with a fake client; returns a setter for the script."""
     s = Settings(anthropic_api_key="test-key", agent_daily_limit_per_user=2)
     monkeypatch.setattr(agent_router, "get_settings", lambda: s)
+    monkeypatch.setattr(plans, "get_settings", lambda: s)
     holder = {}
 
     def script(*responses):

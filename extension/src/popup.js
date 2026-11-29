@@ -58,7 +58,7 @@ function updateUI(status) {
   }
 
   $('connectBanner').style.display = status.hasApiKey ? 'none' : 'block';
-  renderAccount(status.hasApiKey, status.accountEmail);
+  renderAccount(status.hasApiKey, status.accountEmail, status.accountPlan);
   distractionCount.textContent = status.distractionAttempts || 0;
   renderBlocklist(status.blocklist);
   lastStatus = status;
@@ -67,7 +67,7 @@ function updateUI(status) {
 
 // ---- Connected account -------------------------------------------------------------
 
-function renderAccount(hasApiKey, email) {
+function renderAccount(hasApiKey, email, plan) {
   const line = $('accountLine');
   line.classList.toggle('hidden', !hasApiKey);
   line.textContent = '';
@@ -80,6 +80,12 @@ function renderAccount(hasApiKey, email) {
     line.title = `Connected as ${email}`;
   } else {
     line.textContent = 'Connected to your FocusSmith account';
+  }
+  if (plan === 'pro') {
+    const badge = document.createElement('span');
+    badge.className = 'pro-badge';
+    badge.textContent = 'Pro';
+    line.append(' ', badge);
   }
 }
 

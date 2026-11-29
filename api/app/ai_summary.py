@@ -113,10 +113,17 @@ def _generate_with_claude(stats: DailyStats, settings: Settings) -> str:
     )
     response = client.messages.create(
         model=settings.anthropic_model,
-        max_tokens=300,
+        max_tokens=1024,
         system=SYSTEM_PROMPT,
         messages=[{"role": "user", "content": _format_stats_prompt(stats)}],
+        # A short summary needs no reasoning. Sonnet 5.5 thinks by default and
+        # rejects {"type": "disabled"}; "between_tools" is its thinking-off mode
+        # (valid at effort high or below).
+        thinking={"type": "between_tools"},
+        output_config={"effort": "low"},
     )
+    if response.stop_reason == "refusal":
+        raise ValueError("Claude declined to write the summary")
     if response.stop_reason == "max_tokens":
         # A cut-off summary would be cached as if complete; use the fallback.
         raise ValueError("Claude summary was truncated at max_tokens")

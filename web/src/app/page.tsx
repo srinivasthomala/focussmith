@@ -40,7 +40,7 @@ const steps = [
 const faqs = [
   {
     q: 'Is FocusSmith free?',
-    a: 'Yes. The timer, blocking, dashboard and daily summary are free. The Focus Coach is free for 5 questions a day.',
+    a: 'Yes. The timer, blocking, dashboard and a daily AI summary are free, and the Focus Coach is free for 5 questions a day. FocusSmith Pro ($4.99 a month) raises those limits for people who use them every day.',
   },
   {
     q: 'Does it track the websites I visit?',

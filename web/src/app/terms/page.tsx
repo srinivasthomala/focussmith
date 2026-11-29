@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function Terms() {
   return (
-    <LegalPage title="Terms of Service" updated="November 7, 2026">
+    <LegalPage title="Terms of Service" updated="November 29, 2026">
       <p>
         These terms apply to the FocusSmith Chrome extension, website and API (together, &quot;FocusSmith&quot;).
         By using FocusSmith you agree to them.
@@ -28,11 +28,31 @@ export default function Terms() {
         <li>Do not use the Focus Coach to generate harmful or illegal content.</li>
       </ul>
 
-      <h2>Free features and limits</h2>
+      <h2>Free and Pro plans</h2>
       <p>
-        FocusSmith is free to use. Some features, such as the Focus Coach and AI summaries, have daily limits. We
-        may offer paid plans with higher limits in the future; any paid plan will show its price before you pay.
+        FocusSmith is free to use. Some features, such as the Focus Coach and AI summaries, have daily limits.
+        FocusSmith Pro is a paid subscription with higher limits, described on the{' '}
+        <Link href="/pricing">Pricing</Link> page. Limits exist to keep the service fair and affordable, and we may
+        adjust them; we will not lower the limits of a plan you have already paid for during that billing period.
       </p>
+
+      <h2>Payments, renewals and cancelling</h2>
+      <ul>
+        <li>
+          Payments are processed by Dodo Payments, which acts as the merchant of record and handles taxes. We never
+          see or store your card details.
+        </li>
+        <li>Pro renews automatically each month or year until you cancel. The price is shown before you pay.</li>
+        <li>
+          You can cancel any time from Settings, under Manage billing. You keep Pro until the end of the period you
+          paid for, then your account moves to the Free plan. Your data is not deleted.
+        </li>
+        <li>
+          Refunds: if Pro is not right for you, email us within 14 days of a payment and we will refund that
+          payment. Refunds may also be available where the law requires.
+        </li>
+        <li>If a renewal payment fails, your account may move to the Free plan until the payment is fixed.</li>
+      </ul>
 
       <h2>AI answers</h2>
       <p>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Nav } from '@/components/Nav';
 import { DeleteAccount } from '@/components/DeleteAccount';
+import { PlanCard } from '@/components/PlanCard';
 import { authedFetch } from '@/lib/api';
 
 type BlockingMode = 'focus-only' | 'always';
@@ -146,6 +147,8 @@ export default function Settings() {
         </div>
 
         <div className="space-y-6">
+          <PlanCard />
+
           {/* API Keys */}
           <Card>
             <CardHeader>

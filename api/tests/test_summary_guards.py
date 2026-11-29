@@ -2,6 +2,7 @@
 import pytest
 from fastapi import HTTPException
 
+import app.plans as plans
 import app.routers.summary as summary
 from app.config import Settings
 from app.db_models import AIGenerationEvent
@@ -9,9 +10,14 @@ from app.db_models import AIGenerationEvent
 
 @pytest.fixture
 def limits(monkeypatch):
-    def set_limits(daily=50, per_user=5):
-        s = Settings(ai_daily_generation_limit=daily, ai_rate_limit_per_user=per_user)
+    def set_limits(daily=50, per_user=5, plan_daily=100):
+        s = Settings(
+            ai_daily_generation_limit=daily,
+            ai_rate_limit_per_user=per_user,
+            summary_daily_limit_free=plan_daily,
+        )
         monkeypatch.setattr(summary, "get_settings", lambda: s)
+        monkeypatch.setattr(plans, "get_settings", lambda: s)
 
     return set_limits
 
@@ -60,3 +66,12 @@ def test_forwarded_for_is_ignored_for_the_audit_ip():
         client = None
 
     assert summary._client_ip(Req()) == "9.9.9.9"
+
+
+def test_free_plan_daily_summary_limit(db_session, limits):
+    limits(plan_daily=1)
+    summary._reserve_generation(db_session, "alice", "ip")
+    with pytest.raises(HTTPException) as e:
+        summary._reserve_generation(db_session, "alice", "ip")
+    assert e.value.status_code == 429 and "Pro" in e.value.detail
+    assert _events(db_session) == 1

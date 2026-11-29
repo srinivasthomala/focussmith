@@ -173,6 +173,51 @@ class AgentPendingAction(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
 
+class Subscription(Base):
+    """A user's paid plan, kept in sync by the payment provider's webhooks.
+
+    One row per user. No row (or an ended subscription) means the Free plan.
+    Provider-neutral: `provider` says whose ids these are.
+    """
+
+    __tablename__ = "subscriptions"
+
+    user_id: Mapped[str] = mapped_column(String(255), primary_key=True)
+    provider: Mapped[str] = mapped_column(String(32), nullable=False)
+    provider_customer_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    provider_subscription_id: Mapped[str | None] = mapped_column(
+        String(128), nullable=True, index=True
+    )
+    # Provider status, normalized: active | past_due | on_hold | cancelled | expired | pending
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    interval: Mapped[str | None] = mapped_column(String(16), nullable=True)  # month | year
+    # Paid through this time. A cancelled plan stays Pro until then.
+    current_period_end: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    cancel_at_period_end: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Timestamp of the newest webhook applied, so a late, older event can't
+    # overwrite a newer state (providers don't guarantee delivery order).
+    last_event_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+
+class BillingWebhookEvent(Base):
+    """Webhook ids already processed. Providers retry deliveries, so each event
+    is applied at most once."""
+
+    __tablename__ = "billing_webhook_events"
+
+    id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    provider: Mapped[str] = mapped_column(String(32), nullable=False)
+    event_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
 def log_entry_to_orm(e: LogEntry) -> ActivityLog:
     return ActivityLog(
         user_id=e.userId,

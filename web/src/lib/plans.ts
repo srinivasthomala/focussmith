@@ -1,0 +1,36 @@
+// What each plan includes, for the pricing page and Settings. The API enforces
+// the real limits (api/app/plans.py); keep these numbers in step with it.
+
+export const PRO_PRICE = { month: '$4.99', year: '$39.99' } as const;
+export const YEARLY_SAVING = '33%'; // 39.99 vs 12 x 4.99 = 59.88
+
+export const FREE_FEATURES = [
+  'Focus timer and site blocking',
+  'Weekly dashboard',
+  '1 AI daily summary a day',
+  'Focus Coach: 5 questions a day',
+];
+
+export const PRO_FEATURES = [
+  'Everything in Free',
+  'Focus Coach: 30 questions a day',
+  'Up to 10 AI summaries a day, refresh any time',
+  'Supports an independent developer',
+];
+
+export interface PlanInfo {
+  plan: 'free' | 'pro';
+  status: string | null;
+  interval: 'month' | 'year' | null;
+  renewsAt: string | null;
+  cancelAtPeriodEnd: boolean;
+  canManage: boolean;
+  checkoutEnabled: boolean;
+  usage: {
+    coachLimit: number;
+    coachRemainingToday: number;
+    coachMonthlyLimit: number | null;
+    summaryLimit: number;
+    summariesUsedToday: number;
+  };
+}
