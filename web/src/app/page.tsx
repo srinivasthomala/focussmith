@@ -177,7 +177,7 @@ export default async function Home({ searchParams }: { searchParams: { deleted?:
                 {signedIn ? 'Open your dashboard' : 'Create a free account'}
               </Link>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">No credit card. Works in Chrome, Edge and Brave.</p>
+            <p className="mt-4 text-sm text-muted-foreground">Free to start, no card needed. Works in Chrome, Edge and Brave.</p>
 
             {/* The screenshot runs from the cards down to the weekly chart; show
                 the cards and the Focus Coach, then fade out. */}
