@@ -33,9 +33,9 @@ export function Nav() {
             {plan === 'free' && BILLING_ENABLED && (
               <Link
                 href="/pricing"
-                className="hidden h-9 items-center rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 sm:inline-flex"
+                className="inline-flex h-9 items-center rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
               >
-                Upgrade to Pro
+                Upgrade<span className="hidden sm:inline">&nbsp;to Pro</span>
               </Link>
             )}
             <AccountMenu syncEmail onPlan={setPlan} />

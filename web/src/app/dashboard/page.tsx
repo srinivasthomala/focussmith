@@ -6,7 +6,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { WeeklyChart } from '@/components/WeeklyChart';
 import { Nav } from '@/components/Nav';
 import { FocusCoach } from '@/components/FocusCoach';
+import { ProBanner } from '@/components/ProBanner';
 import { authedFetch } from '@/lib/api';
+import { BILLING_ENABLED } from '@/lib/plans';
 
 interface DashboardData {
   todayFocusMinutes: number;
@@ -56,6 +58,15 @@ export default function Dashboard() {
   const [aiError, setAiError] = useState<string | null>(null);
   const [summaryExpanded, setSummaryExpanded] = useState(false);
   const [hasApiKeys, setHasApiKeys] = useState<boolean | null>(null);
+  const [plan, setPlan] = useState<'free' | 'pro' | null>(null);
+
+  useEffect(() => {
+    if (!BILLING_ENABLED) return;
+    authedFetch('/api/billing/plan')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((p) => p && setPlan(p.plan))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -170,6 +181,9 @@ export default function Dashboard() {
           </div>
         )}
 
+        {/* Pro reminder, once the extension is connected (onboarding comes first). */}
+        {hasApiKeys === true && <ProBanner plan={plan} />}
+
         {/* Info Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           {/* Focus — today, or the most recent active day */}
@@ -241,7 +255,17 @@ export default function Dashboard() {
                 </button>
               )}
               {aiError && (
-                <div className="mt-2 text-xs text-destructive">{aiError}</div>
+                <div className="mt-2 text-xs text-destructive">
+                  {aiError}
+                  {plan === 'free' && (
+                    <>
+                      {' '}
+                      <Link href="/pricing" className="font-semibold text-primary hover:underline">
+                        Upgrade to Pro
+                      </Link>
+                    </>
+                  )}
+                </div>
               )}
               <div className="mt-3 flex items-center gap-2">
                 <button
@@ -262,6 +286,14 @@ export default function Dashboard() {
                   </span>
                 )}
               </div>
+              {plan === 'free' && !aiError && (
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  1 summary a day on Free.{' '}
+                  <Link href="/pricing" className="text-primary hover:underline">
+                    Get 10 with Pro
+                  </Link>
+                </p>
+              )}
             </CardContent>
           </Card>
         </div>
