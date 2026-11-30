@@ -61,10 +61,12 @@ def _seed(db_session, pro: bool):
     db_session.commit()
 
 
-def test_history_is_pro_only(client, db_session):
+def test_free_gets_7_days_and_longer_ranges_are_pro_only(client, db_session):
     _seed(db_session, pro=False)
-    r = client.get("/dashboard/history?days=90")
-    assert r.status_code == 403
+    r = client.get("/dashboard/history?days=7")
+    assert r.status_code == 200 and len(r.json()["days"]) == 7
+    assert client.get("/dashboard/history?days=30").status_code == 403
+    assert client.get("/dashboard/history?days=90").status_code == 403
 
 
 def test_pro_sees_older_days_and_ranges_are_validated(client, db_session):
@@ -72,4 +74,4 @@ def test_pro_sees_older_days_and_ranges_are_validated(client, db_session):
     assert client.get("/dashboard/history?days=30").json()["totalMinutes"] == 0
     h = client.get("/dashboard/history?days=90").json()
     assert len(h["days"]) == 90 and h["totalMinutes"] == 25
-    assert client.get("/dashboard/history?days=7").status_code == 422
+    assert client.get("/dashboard/history?days=14").status_code == 422

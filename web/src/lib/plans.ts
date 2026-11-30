@@ -9,7 +9,7 @@ export const YEARLY_SAVING = '33%'; // 39.99 vs 12 x 4.99 = 59.88
 
 export const FREE_FEATURES = [
   'Focus timer and site blocking',
-  'Weekly dashboard',
+  'Focus history for the last 7 days',
   '1 AI daily summary a day',
   'Focus Coach: 5 questions a day',
 ];

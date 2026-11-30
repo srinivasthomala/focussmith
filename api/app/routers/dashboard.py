@@ -124,7 +124,8 @@ def get_dashboard(
     return get_real_dashboard_data(db, user_id, tz)
 
 
-HISTORY_RANGES = (30, 90, 365)
+HISTORY_RANGES = (7, 30, 90, 365)
+FREE_HISTORY_DAYS = 7
 
 
 def build_history(rows, first: date, last: date, tz: tzinfo = UTC) -> HistoryResponse:
@@ -192,15 +193,15 @@ def build_history(rows, first: date, last: date, tz: tzinfo = UTC) -> HistoryRes
 
 @router.get("/dashboard/history", response_model=HistoryResponse)
 def get_history(
-    days: int = Query(30),
+    days: int = Query(7),
     user_id: str = Depends(get_current_user),
     db: Session = Depends(get_db),
     tz: tzinfo = Depends(get_user_timezone),
 ):
-    """Focus history over 30, 90 or 365 days. A FocusSmith Pro feature."""
+    """Focus history over 7, 30, 90 or 365 days. 7 days is free; longer is Pro."""
     if days not in HISTORY_RANGES:
-        raise HTTPException(status_code=422, detail="days must be 30, 90 or 365.")
-    if get_plan(db, user_id) != PRO:
+        raise HTTPException(status_code=422, detail="days must be 7, 30, 90 or 365.")
+    if days > FREE_HISTORY_DAYS and get_plan(db, user_id) != PRO:
         raise HTTPException(status_code=403, detail="Focus history is part of FocusSmith Pro.")
 
     last = local_today(tz)

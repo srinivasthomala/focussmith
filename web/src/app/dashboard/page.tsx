@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { WeeklyChart } from '@/components/WeeklyChart';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Nav } from '@/components/Nav';
 import { FocusCoach } from '@/components/FocusCoach';
 import { HistoryCard } from '@/components/HistoryCard';
@@ -294,22 +293,7 @@ export default function Dashboard() {
         {/* Agent: questions about your data + confirmed settings changes */}
         <FocusCoach />
 
-        {/* Weekly Chart */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Weekly Focus</CardTitle>
-            <CardDescription>
-              {data?.isToday === false
-                ? 'Your most recent 7 days of focus'
-                : 'Your focus minutes over the last 7 days'}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <WeeklyChart data={data?.week || []} />
-          </CardContent>
-        </Card>
-
-        {/* Longer history: Pro, or a locked preview for Free when billing is on. */}
+        {/* Focus history: 7 days for everyone; 30/90/365 days are Pro. */}
         <HistoryCard plan={plan} />
       </main>
     </div>

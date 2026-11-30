@@ -26,33 +26,41 @@ interface History {
   topDistractions: string[];
 }
 
-const RANGES = [
+type Range = 7 | 30 | 90 | 365;
+
+const RANGES: { days: Range; label: string }[] = [
+  { days: 7, label: '7 days' },
   { days: 30, label: '30 days' },
   { days: 90, label: '90 days' },
   { days: 365, label: '1 year' },
-] as const;
+];
+const FREE_RANGE: Range = 7;
 
 function parse(iso: string) {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y, m - 1, d);
 }
 
-function shortDate(iso: string) {
-  return parse(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+function iso(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function shortDate(s: string) {
+  return parse(s).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
 function hm(total: number) {
   const h = Math.floor(total / 60);
-  const m = total % 60;
+  const m = Math.round(total % 60);
   if (h === 0) return `${m}m`;
   return m ? `${h}h ${m}m` : `${h}h`;
 }
 
 type Point = { label: string; tip: string; value: number };
 
-// 30 days: one bar a day, in minutes. 90 days: weekly, 1 year: monthly, in hours.
-function chartPoints(days: HistoryDay[], range: number): Point[] {
-  if (range === 30) {
+// 7 and 30 days: a bar a day, in minutes. 90 days: weekly, 1 year: monthly, in hours.
+function chartPoints(days: HistoryDay[], range: Range): Point[] {
+  if (range <= 30) {
     return days.map((d) => ({ label: shortDate(d.date), tip: shortDate(d.date), value: d.minutes }));
   }
   const buckets: { label: string; tip: string; minutes: number }[] = [];
@@ -81,6 +89,41 @@ function chartPoints(days: HistoryDay[], range: number): Point[] {
   return buckets.map((b) => ({ label: b.label, tip: b.tip, value: Math.round((b.minutes / 60) * 10) / 10 }));
 }
 
+// Made-up but believable history for the locked preview. Deterministic, so it
+// doesn't jump around between renders.
+function demoHistory(range: Range): History {
+  const today = new Date();
+  const days: HistoryDay[] = [];
+  for (let i = range - 1; i >= 0; i--) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+    const seed = (d.getDate() * 37 + d.getMonth() * 11) % 100;
+    const active = seed % 7 !== 0 && d.getDay() !== 0;
+    const minutes = active ? 35 + ((seed * 13) % 140) : 0;
+    days.push({ date: iso(d), minutes, sessions: active ? 1 + (seed % 5) : 0, distractions: seed % 9 });
+  }
+  const active = days.filter((d) => d.minutes > 0);
+  const total = active.reduce((s, d) => s + d.minutes, 0);
+  let longest = 0;
+  let run = 0;
+  for (const d of days) {
+    run = d.minutes > 0 ? run + 1 : 0;
+    longest = Math.max(longest, run);
+  }
+  let current = 0;
+  for (let i = days.length - 1; i >= 0 && days[i].minutes > 0; i--) current++;
+  return {
+    days,
+    totalMinutes: total,
+    totalSessions: active.reduce((s, d) => s + d.sessions, 0),
+    activeDays: active.length,
+    avgMinutesPerActiveDay: active.length ? Math.round(total / active.length) : 0,
+    bestDay: active.reduce<HistoryDay | null>((b, d) => (!b || d.minutes > b.minutes ? d : b), null),
+    currentStreak: current,
+    longestStreak: longest,
+    topDistractions: ['youtube.com', 'reddit.com', 'x.com'],
+  };
+}
+
 function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="rounded-md border border-border p-3">
@@ -91,16 +134,85 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
   );
 }
 
-/** Pro: focus history over 30/90/365 days. Free: a locked preview (when billing is on). */
+function HistoryBody({ data, range }: { data: History; range: Range }) {
+  const points = chartPoints(data.days, range);
+  const unit = range <= 30 ? 'min' : 'h';
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        <Stat label="Total focus" value={hm(data.totalMinutes)} note={`${data.totalSessions} sessions`} />
+        <Stat label="Active days" value={`${data.activeDays} of ${data.days.length}`} />
+        <Stat label="Average per active day" value={hm(data.avgMinutesPerActiveDay)} />
+        <Stat
+          label="Current streak"
+          value={`${data.currentStreak} ${data.currentStreak === 1 ? 'day' : 'days'}`}
+          note={`Longest: ${data.longestStreak}`}
+        />
+        <Stat
+          label="Best day"
+          value={data.bestDay ? hm(data.bestDay.minutes) : '-'}
+          note={data.bestDay ? shortDate(data.bestDay.date) : undefined}
+        />
+      </div>
+
+      {data.totalMinutes === 0 ? (
+        <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
+          No focus sessions in this period yet.
+        </div>
+      ) : (
+        <ResponsiveContainer width="100%" height={280}>
+          <BarChart data={points} margin={{ left: 4, right: 4 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+            <XAxis dataKey="label" stroke="hsl(var(--muted-foreground))" fontSize={12} minTickGap={8} />
+            <YAxis
+              stroke="hsl(var(--muted-foreground))"
+              fontSize={12}
+              width={60}
+              tickFormatter={(v) => `${v} ${unit}`}
+            />
+            <Tooltip
+              cursor={{ fill: 'hsl(var(--secondary))' }}
+              contentStyle={{
+                backgroundColor: 'hsl(var(--card))',
+                border: '1px solid hsl(var(--border))',
+                borderRadius: '0.5rem',
+                color: 'hsl(var(--foreground))',
+              }}
+              labelFormatter={(_, p) => (p?.[0]?.payload as Point | undefined)?.tip ?? ''}
+              formatter={(v: number) => [range <= 30 ? hm(v) : `${v} h`, 'Focus']}
+            />
+            <Bar dataKey="value" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} maxBarSize={56} />
+          </BarChart>
+        </ResponsiveContainer>
+      )}
+
+      {data.topDistractions.length > 0 && (
+        <p className="text-sm text-muted-foreground">
+          Most blocked in this period: <span className="text-foreground">{data.topDistractions.join(', ')}</span>
+        </p>
+      )}
+    </>
+  );
+}
+
+/**
+ * Focus history. Everyone gets the last 7 days; 30/90/365 days are Pro. Free
+ * users see those tabs as a preview with demo data (only when billing is on).
+ */
 export function HistoryCard({ plan }: { plan: 'free' | 'pro' | null }) {
-  const [range, setRange] = useState<30 | 90 | 365>(30);
+  const [range, setRange] = useState<Range>(FREE_RANGE);
   const [data, setData] = useState<History | null>(null);
   const [error, setError] = useState(false);
 
+  const pro = plan === 'pro';
+  const locked = !pro && range > FREE_RANGE;
+  const showTabs = pro || (plan === 'free' && BILLING_ENABLED);
+
   useEffect(() => {
-    if (plan !== 'pro') return;
+    if (locked) return;
     let cancelled = false;
     setError(false);
+    setData(null);
     authedFetch(`/api/dashboard/history?days=${range}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((json: History) => !cancelled && setData(json))
@@ -108,138 +220,79 @@ export function HistoryCard({ plan }: { plan: 'free' | 'pro' | null }) {
     return () => {
       cancelled = true;
     };
-  }, [plan, range]);
-
-  if (plan === 'free' && BILLING_ENABLED) return <LockedHistory />;
-  if (plan !== 'pro') return null;
-
-  const points = data ? chartPoints(data.days, range) : [];
-  const unit = range === 30 ? 'min' : 'h';
+  }, [range, locked]);
 
   return (
-    <Card className="mt-8">
+    <Card>
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4 space-y-0">
         <div>
           <CardTitle className="flex items-center gap-2">
             Focus history
-            <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">PRO</span>
+            {pro && (
+              <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">
+                PRO
+              </span>
+            )}
           </CardTitle>
-          <CardDescription className="mt-1.5">How your focus has added up over time</CardDescription>
+          <CardDescription className="mt-1.5">
+            {range === FREE_RANGE ? 'Your focus over the last 7 days' : 'How your focus has added up over time'}
+          </CardDescription>
         </div>
-        <div className="flex rounded-full border border-border p-1 text-sm" role="group" aria-label="History range">
-          {RANGES.map((r) => (
-            <button
-              key={r.days}
-              type="button"
-              aria-pressed={range === r.days}
-              onClick={() => setRange(r.days)}
-              className={`rounded-full px-3 py-1 font-medium transition-colors ${
-                range === r.days ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {error && <p className="text-sm text-destructive">Couldn&apos;t load your history. Please try again.</p>}
-        {!data && !error && <div className="h-64 text-center text-sm text-muted-foreground">Loading...</div>}
-        {data && (
-          <>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-              <Stat label="Total focus" value={hm(data.totalMinutes)} note={`${data.totalSessions} sessions`} />
-              <Stat label="Active days" value={`${data.activeDays} of ${data.days.length}`} />
-              <Stat label="Average per active day" value={hm(data.avgMinutesPerActiveDay)} />
-              <Stat
-                label="Current streak"
-                value={`${data.currentStreak} ${data.currentStreak === 1 ? 'day' : 'days'}`}
-                note={`Longest: ${data.longestStreak}`}
-              />
-              <Stat
-                label="Best day"
-                value={data.bestDay ? hm(data.bestDay.minutes) : '-'}
-                note={data.bestDay ? shortDate(data.bestDay.date) : undefined}
-              />
-            </div>
-
-            {data.totalMinutes === 0 ? (
-              <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
-                No focus sessions in this period yet.
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height={280}>
-                <BarChart data={points}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                  <XAxis dataKey="label" stroke="hsl(var(--muted-foreground))" fontSize={12} minTickGap={8} />
-                  <YAxis
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={12}
-                    width={40}
-                    tickFormatter={(v) => `${v}${unit}`}
-                  />
-                  <Tooltip
-                    cursor={{ fill: 'hsl(var(--secondary))' }}
-                    contentStyle={{
-                      backgroundColor: 'hsl(var(--card))',
-                      border: '1px solid hsl(var(--border))',
-                      borderRadius: '0.5rem',
-                      color: 'hsl(var(--foreground))',
-                    }}
-                    labelFormatter={(_, p) => (p?.[0]?.payload as Point | undefined)?.tip ?? ''}
-                    formatter={(v: number) => [range === 30 ? hm(v) : `${v} h`, 'Focus']}
-                  />
-                  <Bar dataKey="value" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-
-            {data.topDistractions.length > 0 && (
-              <p className="text-sm text-muted-foreground">
-                Most blocked in this period:{' '}
-                <span className="text-foreground">{data.topDistractions.join(', ')}</span>
-              </p>
-            )}
-          </>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-// Decorative bars behind the lock, so Free users can see what they'd get.
-const PREVIEW = [3, 5, 2, 6, 4, 7, 5, 8, 4, 6, 9, 7, 5, 8, 10, 6, 7, 9, 8, 11];
-
-function LockedHistory() {
-  return (
-    <Card className="mt-8">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          Focus history
-          <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">PRO</span>
-        </CardTitle>
-        <CardDescription>Go beyond the last 7 days</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="relative h-56 overflow-hidden rounded-md border border-border">
-          <div className="absolute inset-x-6 bottom-6 top-10 flex items-end gap-2 opacity-40 blur-[2px]" aria-hidden="true">
-            {PREVIEW.map((h, i) => (
-              <div key={i} className="flex-1 rounded-t bg-primary" style={{ height: `${h * 9}%` }} />
+        {showTabs && (
+          <div className="flex rounded-full border border-border p-1 text-sm" role="group" aria-label="History range">
+            {RANGES.map((r) => (
+              <button
+                key={r.days}
+                type="button"
+                aria-pressed={range === r.days}
+                onClick={() => setRange(r.days)}
+                className={`flex items-center gap-1 rounded-full px-3 py-1 font-medium transition-colors ${
+                  range === r.days ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {r.label}
+                {!pro && r.days > FREE_RANGE && (
+                  <svg viewBox="0 0 20 20" className="h-3 w-3" aria-label="Pro">
+                    <path
+                      fill="currentColor"
+                      d="M10 2a4 4 0 0 0-4 4v2H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-1V6a4 4 0 0 0-4-4Zm-2 6V6a2 2 0 1 1 4 0v2H8Z"
+                    />
+                  </svg>
+                )}
+              </button>
             ))}
           </div>
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/60 px-6 text-center">
-            <p className="max-w-md text-sm">
-              See your focus over 30 days, 90 days or a whole year, with streaks, your best day and the sites that
-              pull you away most.
-            </p>
-            <Link
-              href="/pricing"
-              className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
-            >
-              Unlock with Pro
-            </Link>
+        )}
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {locked ? (
+          <div className="relative">
+            <div className="pointer-events-none select-none space-y-6 opacity-40" aria-hidden="true">
+              <HistoryBody data={demoHistory(range)} range={range} />
+            </div>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
+              <span className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+                Demo data
+              </span>
+              <p className="max-w-md rounded-md bg-background/80 px-4 py-3 text-sm">
+                See your focus over 30 days, 90 days or a whole year, with streaks, your best day and the sites that
+                pull you away most.
+              </p>
+              <Link
+                href="/pricing"
+                className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+              >
+                Unlock with Pro
+              </Link>
+            </div>
           </div>
-        </div>
+        ) : error ? (
+          <p className="text-sm text-destructive">Couldn&apos;t load your history. Please try again.</p>
+        ) : !data ? (
+          <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">Loading...</div>
+        ) : (
+          <HistoryBody data={data} range={range} />
+        )}
       </CardContent>
     </Card>
   );
