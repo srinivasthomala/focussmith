@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { WeeklyChart } from '@/components/WeeklyChart';
 import { Nav } from '@/components/Nav';
 import { FocusCoach } from '@/components/FocusCoach';
+import { HistoryCard } from '@/components/HistoryCard';
 import { ProBanner } from '@/components/ProBanner';
 import { authedFetch } from '@/lib/api';
 import { BILLING_ENABLED } from '@/lib/plans';
@@ -53,15 +54,14 @@ export default function Dashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [aiSummary, setAiSummary] = useState<string | null>(null);
-  const [aiMeta, setAiMeta] = useState<{ model: string; cached: boolean } | null>(null);
   const [generating, setGenerating] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [summaryExpanded, setSummaryExpanded] = useState(false);
   const [hasApiKeys, setHasApiKeys] = useState<boolean | null>(null);
   const [plan, setPlan] = useState<'free' | 'pro' | null>(null);
 
+  // Plan drives Pro features (history) and, when billing is on, the upgrade nudges.
   useEffect(() => {
-    if (!BILLING_ENABLED) return;
     authedFetch('/api/billing/plan')
       .then((r) => (r.ok ? r.json() : null))
       .then((p) => p && setPlan(p.plan))
@@ -136,7 +136,6 @@ export default function Dashboard() {
         throw new Error(json?.detail || `Request failed (${res.status})`);
       }
       setAiSummary(json.summary);
-      setAiMeta({ model: json.model, cached: json.cached });
     } catch (err) {
       setAiError(err instanceof Error ? err.message : 'Failed to generate summary');
     } finally {
@@ -257,7 +256,7 @@ export default function Dashboard() {
               {aiError && (
                 <div className="mt-2 text-xs text-destructive">
                   {aiError}
-                  {plan === 'free' && (
+                  {plan === 'free' && BILLING_ENABLED && (
                     <>
                       {' '}
                       <Link href="/pricing" className="font-semibold text-primary hover:underline">
@@ -279,14 +278,8 @@ export default function Dashboard() {
                     ? 'Regenerate'
                     : 'Generate AI Summary'}
                 </button>
-                {aiMeta && (
-                  <span className="text-[10px] text-muted-foreground">
-                    {aiMeta.model}
-                    {aiMeta.cached ? ' · cached' : ''}
-                  </span>
-                )}
               </div>
-              {plan === 'free' && !aiError && (
+              {plan === 'free' && BILLING_ENABLED && !aiError && (
                 <p className="mt-2 text-[11px] text-muted-foreground">
                   1 summary a day on Free.{' '}
                   <Link href="/pricing" className="text-primary hover:underline">
@@ -315,6 +308,9 @@ export default function Dashboard() {
             <WeeklyChart data={data?.week || []} />
           </CardContent>
         </Card>
+
+        {/* Longer history: Pro, or a locked preview for Free when billing is on. */}
+        <HistoryCard plan={plan} />
       </main>
     </div>
   );

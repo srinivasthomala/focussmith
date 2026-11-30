@@ -36,7 +36,9 @@ export function ProBanner({ plan }: { plan: 'free' | 'pro' | null }) {
       <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">PRO</span>
       <p className="min-w-0 flex-1 text-sm">
         You&apos;re on Free: 5 Focus Coach questions and 1 AI summary a day.{' '}
-        <span className="text-muted-foreground">Pro gives you 30 questions and 10 summaries, from $3.33 a month.</span>
+        <span className="text-muted-foreground">
+          Pro adds your full focus history, 30 questions and 10 summaries a day, from $3.33 a month.
+        </span>
       </p>
       <div className="flex items-center gap-3">
         <Link

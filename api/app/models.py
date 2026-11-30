@@ -1,7 +1,7 @@
 import math
 
 from pydantic import BaseModel, Field, field_validator
-from typing import List, Literal
+from typing import List, Literal, Optional
 
 # Ingest bounds. Long URLs (big query strings) are normal, so they are trimmed
 # rather than rejected: the extension retries a failed batch, and one long URL
@@ -69,6 +69,26 @@ class DashboardResponse(BaseModel):
     # recent active day instead of going blank.
     asOf: str = ""
     isToday: bool = True
+
+
+class HistoryDay(BaseModel):
+    date: str
+    minutes: int
+    sessions: int
+    distractions: int
+
+
+class HistoryResponse(BaseModel):
+    """Pro focus history over a longer range, one row per local day."""
+    days: List[HistoryDay]
+    totalMinutes: int
+    totalSessions: int
+    activeDays: int
+    avgMinutesPerActiveDay: int
+    bestDay: Optional[HistoryDay] = None
+    currentStreak: int
+    longestStreak: int
+    topDistractions: List[str]
 
 
 class SummaryRequest(BaseModel):

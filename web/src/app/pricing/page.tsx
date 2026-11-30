@@ -6,7 +6,8 @@ import { isSignedIn } from '@/lib/supabase/user';
 
 export const metadata: Metadata = {
   title: 'Pricing | FocusSmith',
-  description: 'FocusSmith is free. Pro gives you more Focus Coach questions and AI summaries for $4.99 a month.',
+  description:
+    'FocusSmith is free. Pro adds your full focus history, more Focus Coach questions and more AI summaries for $4.99 a month.',
 };
 
 const faqs = [
@@ -33,7 +34,8 @@ export default async function Pricing() {
         <div className="mb-12 text-center">
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Simple pricing</h1>
           <p className="mx-auto mt-4 max-w-xl text-lg text-muted-foreground">
-            FocusSmith is free to use. Pro is for people who lean on the Focus Coach and AI summaries every day.
+            FocusSmith is free to use. Pro is for people who want to see their focus over months, and lean on the Focus
+            Coach and AI summaries every day.
           </p>
         </div>
 

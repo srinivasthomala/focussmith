@@ -16,6 +16,7 @@ export const FREE_FEATURES = [
 
 export const PRO_FEATURES = [
   'Everything in Free',
+  'Focus history: 30 days, 90 days or a full year, with streaks',
   'Focus Coach: 30 questions a day',
   'Up to 10 AI summaries a day, refresh any time',
   'Supports an independent developer',
