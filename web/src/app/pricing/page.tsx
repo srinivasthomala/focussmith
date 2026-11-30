@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: 'Pricing | FocusSmith',
   description:
     'FocusSmith is free. Pro adds your full focus history, more Focus Coach questions and more AI summaries for $4.99 a month.',
+  alternates: { canonical: '/pricing' },
 };
 
 const faqs = [

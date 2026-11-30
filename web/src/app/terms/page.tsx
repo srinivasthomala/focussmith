@@ -5,6 +5,7 @@ import { Contact, LegalPage } from '@/components/LegalPage';
 export const metadata: Metadata = {
   title: 'Terms of Service | FocusSmith',
   description: 'The terms for using FocusSmith.',
+  alternates: { canonical: '/terms' },
 };
 
 export default function Terms() {

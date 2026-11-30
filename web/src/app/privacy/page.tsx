@@ -4,6 +4,7 @@ import { Contact, LegalPage } from '@/components/LegalPage';
 export const metadata: Metadata = {
   title: 'Privacy Policy | FocusSmith',
   description: 'What FocusSmith collects, why, and how to delete it.',
+  alternates: { canonical: '/privacy' },
 };
 
 export default function Privacy() {

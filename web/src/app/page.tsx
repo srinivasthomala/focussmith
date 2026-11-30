@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { HistoryShowcase } from '@/components/HistoryCard';
@@ -5,6 +6,9 @@ import { PricingCards } from '@/components/PricingCards';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 import { EXTENSION_CTA, EXTENSION_URL, GITHUB_URL } from '@/lib/site';
 import { isSignedIn } from '@/lib/supabase/user';
+
+// Title and description come from the root layout; this only adds the canonical URL.
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 const features = [
   {
