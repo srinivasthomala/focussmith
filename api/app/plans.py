@@ -57,12 +57,14 @@ def is_pro(sub: Subscription | None, now: datetime | None = None) -> bool:
         return False
     now = now or datetime.now(timezone.utc)
     end = _aware(sub.current_period_end)
-    # A user who cancels keeps an "active" subscription with
-    # cancel_at_period_end set until the paid period runs out; the provider
-    # sends "cancelled" or "expired" only once it has actually ended.
-    if sub.status not in _ACTIVE_STATUSES:
-        return False
-    return end is None or now < end + RENEWAL_GRACE
+    if sub.status in _ACTIVE_STATUSES:
+        return end is None or now < end + RENEWAL_GRACE
+    if sub.status == "cancelled":
+        # Some providers (Dodo included) mark a subscription "cancelled" the
+        # moment the customer cancels. The Terms promise Pro until the end of
+        # the period already paid for, so honour that date.
+        return end is not None and now < end
+    return False
 
 
 def get_plan(db: Session, user_id: str) -> str:

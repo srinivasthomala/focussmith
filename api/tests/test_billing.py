@@ -148,6 +148,10 @@ def test_is_pro_rules():
     assert not plans.is_pro(sub, now)
     sub.status, sub.current_period_end = "on_hold", now + timedelta(days=10)
     assert not plans.is_pro(sub, now)
+    sub.status = "cancelled"  # cancelled but paid through a future date
+    assert plans.is_pro(sub, now)
+    sub.current_period_end = now - timedelta(hours=1)
+    assert not plans.is_pro(sub, now)
     assert not plans.is_pro(None, now)
 
 
@@ -205,3 +209,12 @@ def test_account_delete_blocked_while_pro_renews(client, billing_env, monkeypatc
         assert r.status_code == 409 and "Manage billing" in r.json()["detail"]
     finally:
         app.dependency_overrides.pop(account.get_current_web_user, None)
+
+
+def test_cancelled_status_keeps_pro_until_paid_period_ends(client, billing_env):
+    # Dodo reports status "cancelled" right away when a customer cancels.
+    _post(client, _event(), msg_id="m1")
+    later = datetime.now(timezone.utc) + timedelta(seconds=1)
+    _post(client, _event("subscription.cancelled", status="cancelled", when=later), msg_id="m2")
+    plan = client.get("/billing/plan").json()
+    assert plan["plan"] == "pro" and plan["cancelAtPeriodEnd"]

@@ -86,7 +86,7 @@ def get_plan_info(
         status=sub.status if sub else None,
         interval=sub.interval if sub else None,
         renewsAt=_iso(sub.current_period_end) if sub and plan == PRO else None,
-        cancelAtPeriodEnd=bool(sub and plan == PRO and sub.cancel_at_period_end),
+        cancelAtPeriodEnd=bool(sub and plan == PRO and (sub.cancel_at_period_end or sub.status == "cancelled")),
         canManage=bool(sub and sub.provider_customer_id),
         checkoutEnabled=_checkout_enabled(),
         usage=Usage(

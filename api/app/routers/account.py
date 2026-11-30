@@ -83,7 +83,7 @@ def delete_account(
     # Deleting the account doesn't stop the provider from charging, so an
     # active plan must be cancelled first (Settings > Manage billing).
     sub = db.get(Subscription, user_id)
-    if is_pro(sub) and not sub.cancel_at_period_end:
+    if is_pro(sub) and sub.status != "cancelled" and not sub.cancel_at_period_end:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Please cancel your FocusSmith Pro plan in Manage billing first, then delete your account.",
