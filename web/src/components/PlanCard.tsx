@@ -5,9 +5,8 @@ import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { openBillingPortal, startCheckout } from '@/components/UpgradeButton';
 import { authedFetch } from '@/lib/api';
-import { PRO_PRICE, type PlanInfo } from '@/lib/plans';
+import { BILLING_ENABLED, PRO_PRICE, type PlanInfo } from '@/lib/plans';
 
-const BILLING_ENABLED = process.env.NEXT_PUBLIC_BILLING_ENABLED === 'true';
 
 function formatDate(iso: string | null) {
   if (!iso) return '';

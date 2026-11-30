@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function Terms() {
   return (
-    <LegalPage title="Terms of Service" updated="November 29, 2026">
+    <LegalPage title="Terms of Service" updated="November 30, 2026">
       <p>
         These terms apply to the FocusSmith Chrome extension, website and API (together, &quot;FocusSmith&quot;).
         By using FocusSmith you agree to them.
@@ -48,8 +48,8 @@ export default function Terms() {
           paid for, then your account moves to the Free plan. Your data is not deleted.
         </li>
         <li>
-          Refunds: if Pro is not right for you, email us within 14 days of a payment and we will refund that
-          payment. Refunds may also be available where the law requires.
+          Refunds: payments are not refundable, including for partly used periods. When you cancel, you keep Pro
+          until the end of the period you paid for. This does not affect any refund rights you have under the law.
         </li>
         <li>If a renewal payment fails, your account may move to the Free plan until the payment is fixed.</li>
       </ul>

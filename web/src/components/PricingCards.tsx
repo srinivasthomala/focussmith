@@ -2,10 +2,8 @@
 
 import { useState } from 'react';
 import { UpgradeButton } from '@/components/UpgradeButton';
-import { FREE_FEATURES, PRO_FEATURES, PRO_PRICE, YEARLY_SAVING } from '@/lib/plans';
+import { BILLING_ENABLED, FREE_FEATURES, PRO_FEATURES, PRO_PRICE, YEARLY_SAVING } from '@/lib/plans';
 
-// Pro checkout shows "Coming soon" until payments are switched on.
-const BILLING_ENABLED = process.env.NEXT_PUBLIC_BILLING_ENABLED === 'true';
 
 function Check() {
   return (

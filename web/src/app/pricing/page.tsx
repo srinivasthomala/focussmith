@@ -19,10 +19,6 @@ const faqs = [
     a: 'Yes, any time from Settings. You keep Pro until the end of the period you paid for, then move back to Free. Your data stays.',
   },
   {
-    q: 'Can I get a refund?',
-    a: 'If Pro is not for you, email us within 14 days of a payment and we will refund it.',
-  },
-  {
     q: 'Who handles the payment?',
     a: 'Payments are processed by Dodo Payments, our merchant of record, which also handles sales tax. We never see your card details.',
   },

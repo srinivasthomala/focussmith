@@ -1,6 +1,9 @@
 // What each plan includes, for the pricing page and Settings. The API enforces
 // the real limits (api/app/plans.py); keep these numbers in step with it.
 
+// Upgrade buttons show only when payments are switched on (Vercel env var).
+export const BILLING_ENABLED = process.env.NEXT_PUBLIC_BILLING_ENABLED === 'true';
+
 export const PRO_PRICE = { month: '$4.99', year: '$39.99' } as const;
 export const YEARLY_SAVING = '33%'; // 39.99 vs 12 x 4.99 = 59.88
 

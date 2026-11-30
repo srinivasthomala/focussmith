@@ -2,7 +2,9 @@
 
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import Link from 'next/link';
 import { authedFetch } from '@/lib/api';
+import { BILLING_ENABLED } from '@/lib/plans';
 
 interface PendingAction {
   id: number;
@@ -48,6 +50,7 @@ export function FocusCoach() {
   const [sending, setSending] = useState(false);
   const [remaining, setRemaining] = useState<number | null>(null);
   const [limit, setLimit] = useState<number | null>(null);
+  const [plan, setPlan] = useState<string>('free');
   const [enabled, setEnabled] = useState(true);
   const [busyAction, setBusyAction] = useState<number | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -88,6 +91,7 @@ export function FocusCoach() {
         setRemaining(q.remainingToday);
         setLimit(q.limit);
         setEnabled(q.enabled);
+        if (q.plan) setPlan(q.plan);
       })
       .catch(() => {});
   }, []);
@@ -286,6 +290,15 @@ export function FocusCoach() {
                 Ask
               </button>
             </form>
+            {outOfQuestions && plan !== 'pro' && BILLING_ENABLED && (
+              <p className="mt-3 text-sm text-muted-foreground">
+                Want more?{' '}
+                <Link href="/pricing" className="font-semibold text-primary hover:underline">
+                  Upgrade to Pro
+                </Link>{' '}
+                for 30 questions a day.
+              </p>
+            )}
           </>
         )}
       </CardContent>
