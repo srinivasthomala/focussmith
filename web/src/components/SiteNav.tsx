@@ -8,8 +8,8 @@ import { EXTENSION_CTA, EXTENSION_URL } from '@/lib/site';
 const LINKS = [
   { href: '/#features', label: 'Features', className: 'hidden sm:inline' },
   { href: '/#how', label: 'How it works', className: 'hidden md:inline' },
+  { href: '/#pricing', label: 'Pricing', className: '' },
   { href: '/#faq', label: 'FAQ', className: 'hidden md:inline' },
-  { href: '/pricing', label: 'Pricing', className: '' },
 ];
 
 /** Links and account area of the public header (landing, pricing, legal). */

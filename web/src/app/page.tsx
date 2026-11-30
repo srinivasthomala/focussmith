@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { PricingCards } from '@/components/PricingCards';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 import { EXTENSION_CTA, EXTENSION_URL, GITHUB_URL } from '@/lib/site';
 import { isSignedIn } from '@/lib/supabase/user';
@@ -40,7 +41,7 @@ const steps = [
 const faqs = [
   {
     q: 'Is FocusSmith free?',
-    a: 'Yes. The timer, blocking, dashboard and a daily AI summary are free, and the Focus Coach is free for 5 questions a day. FocusSmith Pro ($4.99 a month) raises those limits for people who use them every day.',
+    a: 'Yes. The timer, site blocking, your last 7 days of focus history, one AI summary a day and 5 Focus Coach questions a day are free, with no time limit. FocusSmith Pro ($4.99 a month) adds your full focus history and more Coach questions and summaries.',
   },
   {
     q: 'Does it track the websites I visit?',
@@ -281,6 +282,20 @@ export default async function Home({ searchParams }: { searchParams: { deleted?:
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* Pricing */}
+        <section id="pricing" className="scroll-mt-20 border-t border-border/60">
+          <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6">
+            <div className="mb-10 text-center">
+              <h2 className="text-3xl font-bold sm:text-4xl">Simple pricing</h2>
+              <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
+                Free to use for as long as you like. Pro is for people who want to see their focus over months, and lean
+                on the Focus Coach and AI summaries every day.
+              </p>
+            </div>
+            <PricingCards signedIn={signedIn} />
           </div>
         </section>
 

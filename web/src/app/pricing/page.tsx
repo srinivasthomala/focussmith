@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 
 const faqs = [
   {
-    q: 'What stays free?',
-    a: 'The focus timer, site blocking, the dashboard, one AI summary a day and 5 Focus Coach questions a day. Free is not a trial.',
+    q: 'What do I get for free?',
+    a: 'The focus timer, site blocking, your last 7 days of focus history, one AI summary a day and 5 Focus Coach questions a day. There is no time limit, so you can stay on Free as long as you like.',
   },
   {
     q: 'Can I cancel?',
