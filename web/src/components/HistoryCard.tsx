@@ -97,8 +97,11 @@ function demoHistory(range: Range): History {
   for (let i = range - 1; i >= 0; i--) {
     const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
     const seed = (d.getDate() * 37 + d.getMonth() * 11) % 100;
-    const active = seed % 7 !== 0 && d.getDay() !== 0;
-    const minutes = active ? 35 + ((seed * 13) % 140) : 0;
+    // The last few days are always active so the sample shows a live streak.
+    const active = i < 6 || (seed % 7 !== 0 && d.getDay() !== 0);
+    // Focus grows toward today, so longer ranges show someone getting better.
+    const growth = 0.45 + 0.55 * (1 - i / Math.max(range, 30));
+    const minutes = active ? Math.round((35 + ((seed * 13) % 140)) * growth) : 0;
     days.push({ date: iso(d), minutes, sessions: active ? 1 + (seed % 5) : 0, distractions: seed % 9 });
   }
   const active = days.filter((d) => d.minutes > 0);
@@ -192,6 +195,47 @@ function HistoryBody({ data, range }: { data: History; range: Range }) {
         </p>
       )}
     </>
+  );
+}
+
+/** The Focus history card with sample data, for the landing page. Tabs work. */
+export function HistoryShowcase() {
+  const [range, setRange] = useState<Range>(30);
+  // Built in the browser only: the dates depend on the visitor's "today".
+  const [sample, setSample] = useState<History | null>(null);
+  useEffect(() => setSample(demoHistory(range)), [range]);
+  return (
+    <Card className="text-left">
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4 space-y-0">
+        <div>
+          <CardTitle className="flex items-center gap-2">
+            Focus history
+            <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+              Sample data
+            </span>
+          </CardTitle>
+          <CardDescription className="mt-1.5">How your focus has added up over time</CardDescription>
+        </div>
+        <div className="flex rounded-full border border-border p-1 text-sm" role="group" aria-label="History range">
+          {RANGES.map((r) => (
+            <button
+              key={r.days}
+              type="button"
+              aria-pressed={range === r.days}
+              onClick={() => setRange(r.days)}
+              className={`rounded-full px-3 py-1 font-medium transition-colors ${
+                range === r.days ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {sample ? <HistoryBody data={sample} range={range} /> : <div className="h-[420px]" />}
+      </CardContent>
+    </Card>
   );
 }
 

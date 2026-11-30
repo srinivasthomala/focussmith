@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { HistoryShowcase } from '@/components/HistoryCard';
 import { PricingCards } from '@/components/PricingCards';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 import { EXTENSION_CTA, EXTENSION_URL, GITHUB_URL } from '@/lib/site';
@@ -15,8 +16,8 @@ const features = [
     body: 'Add the sites that pull you away. They are blocked during focus sessions, or all the time if you prefer.',
   },
   {
-    title: 'Your week at a glance',
-    body: 'See focus time per day, sessions completed and which sites you tried to open, all on one dashboard.',
+    title: 'Focus history and streaks',
+    body: 'See focus time per day, your streaks, your best day and which sites you tried to open. Free for the last 7 days, up to a year with Pro.',
   },
   {
     title: 'Focus Coach',
@@ -244,25 +245,18 @@ export default async function Home({ searchParams }: { searchParams: { deleted?:
           </div>
         </section>
 
-        {/* Weekly chart */}
+        {/* Focus history (live card with sample data) */}
         <section className="border-t border-border/60">
           <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
             <div className="mx-auto max-w-2xl text-center">
-              <h2 className="text-3xl font-bold sm:text-4xl">Your week at a glance</h2>
+              <h2 className="text-3xl font-bold sm:text-4xl">Watch your focus add up</h2>
               <p className="mt-4 text-muted-foreground">
-                Every session adds up. See your focus minutes for each day of the week, spot your strongest and
-                weakest days, and ask the Focus Coach why.
+                Every session counts. See your focus time per day, your streaks, your best day and the sites that pull
+                you away most. Your last 7 days are free, and Pro goes back a full year.
               </p>
             </div>
-            <div className="mx-auto mt-10 max-w-5xl overflow-hidden rounded-xl border border-border shadow-2xl shadow-black/50">
-              <Image
-                src="/screenshots/weekly-chart.png"
-                alt="Weekly Focus chart showing focus minutes for each of the last 7 days"
-                width={2775}
-                height={855}
-                sizes="(min-width: 1024px) 1024px, 100vw"
-                className="h-auto w-full"
-              />
+            <div className="mx-auto mt-10 max-w-5xl shadow-2xl shadow-black/50">
+              <HistoryShowcase />
             </div>
           </div>
         </section>
