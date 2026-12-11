@@ -16,11 +16,11 @@ primary_region = "iad"  # change to the region nearest you / your users
 [http_service]
   internal_port = 8000
   force_https = true
-  # Scale to zero when idle: cheap (~cents/mo), ~1-3s cold start on first hit.
-  # Set min_machines_running = 1 for an always-warm machine (~$3/mo).
+  # One machine always warm (~$3/mo) so launch visitors never hit a cold start;
+  # extra machines still stop when idle.
   auto_stop_machines = "stop"
   auto_start_machines = true
-  min_machines_running = 0
+  min_machines_running = 1
 
   [[http_service.checks]]
     method = "get"

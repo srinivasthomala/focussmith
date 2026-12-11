@@ -36,8 +36,10 @@ BLOCK DISTRACTING SITES
 • Switch modes from the popup, and see at a glance whether your sites are blocked right now
 
 YOUR DASHBOARD
-• Focus time and sessions for today and the last 7 days
+• Focus time and sessions for today
+• Focus history with your streaks, best day and daily totals for the last 7 days
 • Which blocked sites you tried to open, and how often
+• FocusSmith Pro goes further back: 30 days, 90 days or a full year
 • A one-click AI summary of your day, with a practical tip for tomorrow
 
 FOCUS COACH (AI)
@@ -74,7 +76,7 @@ Privacy policy: https://focussmith.com/privacy
 | Field | File |
 |---|---|
 | Store icon (128×128) | `extension/icons/icon128.png` |
-| Screenshots (1280×800), in this order | `1-timer.png`, `2-blocked.png`, `3-dashboard.png`, `4-coach.png`, `5-setup.png` |
+| Screenshots (1280×800), in this order | `1-timer.png`, `2-blocked.png`, `3-dashboard.png`, `4-history.png`, `5-coach.png` (`extra-setup.png` is a spare) |
 | Small promo tile (440×280) | `promo-small-440x280.png` |
 | Marquee promo tile (1400×560) | `marquee-1400x560.png` |
 
@@ -200,7 +202,7 @@ Upload the same zip as Chrome. The extension is tested in Edge and works unchang
 | Description | The same Description block as Chrome above |
 | Extension Store logo | `logo-300x300.png` |
 | Small promotional tile | `promo-small-440x280.png` |
-| Screenshots | `1-timer.png` … `5-setup.png`, same order as Chrome |
+| Screenshots | `1-timer.png` … `5-coach.png`, same order as Chrome |
 | Large promotional tile | `marquee-1400x560.png` |
 | YouTube video | leave empty |
 | Short description | The same Summary as Chrome above |
