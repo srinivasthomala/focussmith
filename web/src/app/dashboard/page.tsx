@@ -235,7 +235,7 @@ export default function Dashboard() {
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">
-                {data?.isToday === false ? "That Day's Summary" : "Today's Summary"}
+                Daily Summary
               </CardTitle>
             </CardHeader>
             <CardContent>
