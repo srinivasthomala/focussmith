@@ -31,7 +31,7 @@ export default function Terms() {
 
       <h2>Free and Pro plans</h2>
       <p>
-        FocusSmith is free to use. Some features, such as the Focus Coach and AI summaries, have daily limits.
+        FocusSmith is free to use. Some features, such as the Focus Coach and daily summaries, have daily limits.
         FocusSmith Pro is a paid subscription with higher limits, described on the{' '}
         <Link href="/pricing">Pricing</Link> page. Limits exist to keep the service fair and affordable, and we may
         adjust them; we will not lower the limits of a plan you have already paid for during that billing period.

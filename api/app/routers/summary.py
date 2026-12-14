@@ -85,10 +85,10 @@ def _reserve_generation(
     plan_limit = limits_for(plan).summary_daily
     detail = None
     if daily_count > settings.ai_daily_generation_limit:
-        detail = "Daily AI summary limit reached. Showing the standard summary instead."
+        detail = "Daily summary limit reached. Showing the standard summary instead."
     elif summaries_used_today(db, user_id, tz) > plan_limit:
         noun = "summary" if plan_limit == 1 else "summaries"
-        detail = f"You've used today's {plan_limit} AI {noun}. It resets at midnight."
+        detail = f"You've used today's {plan_limit} {noun}. It resets at midnight."
         if plan != PRO:
             detail += " FocusSmith Pro gives you up to 10 a day."
     elif user_count > settings.ai_rate_limit_per_user:

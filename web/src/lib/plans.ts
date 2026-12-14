@@ -10,7 +10,7 @@ export const YEARLY_SAVING = '33%'; // 39.99 vs 12 x 4.99 = 59.88
 export const FREE_FEATURES = [
   'Focus timer and site blocking',
   'Focus history for the last 7 days',
-  '1 AI daily summary a day',
+  '1 daily summary of your focus',
   'Focus Coach: 5 questions a day',
 ];
 
@@ -18,7 +18,7 @@ export const PRO_FEATURES = [
   'Everything in Free',
   'Focus history: 30 days, 90 days or a full year, with streaks',
   'Focus Coach: 30 questions a day',
-  'Up to 10 AI summaries a day, refresh any time',
+  'Up to 10 daily summaries, refresh any time',
   'Supports an independent developer',
 ];
 

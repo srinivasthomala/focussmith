@@ -79,7 +79,7 @@ export function PlanCard() {
               : `Billed ${info.interval === 'year' ? 'yearly' : 'monthly'}${
                   info.renewsAt ? `, renews ${formatDate(info.renewsAt)}` : ''
                 }.`
-            : 'Upgrade for more Focus Coach questions and AI summaries.'}
+            : 'Upgrade for more Focus Coach questions and daily summaries.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -101,7 +101,7 @@ export function PlanCard() {
             {u.coachMonthlyLimit && <div className="text-xs text-muted-foreground">Up to {u.coachMonthlyLimit} a month</div>}
           </div>
           <div className="rounded-md border border-border p-3">
-            <div className="text-sm text-muted-foreground">AI summaries today</div>
+            <div className="text-sm text-muted-foreground">Summaries today</div>
             <div className="mt-1 text-lg font-semibold">
               {Math.min(u.summariesUsedToday, u.summaryLimit)} of {u.summaryLimit} used
             </div>

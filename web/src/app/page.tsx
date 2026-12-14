@@ -46,7 +46,7 @@ const steps = [
 const faqs = [
   {
     q: 'Is FocusSmith free?',
-    a: 'Yes. The timer, site blocking, your last 7 days of focus history, one AI summary a day and 5 Focus Coach questions a day are free, with no time limit. FocusSmith Pro ($4.99 a month) adds your full focus history and more Coach questions and summaries.',
+    a: 'Yes. The timer, site blocking, your last 7 days of focus history, one daily summary and 5 Focus Coach questions a day are free, with no time limit. FocusSmith Pro ($4.99 a month) adds your full focus history and more Coach questions and summaries.',
   },
   {
     q: 'Does it track the websites I visit?',
@@ -190,7 +190,7 @@ export default async function Home({ searchParams }: { searchParams: { deleted?:
             <div className="relative mx-auto mt-14 aspect-[2850/2150] max-w-5xl overflow-hidden rounded-xl border border-border shadow-2xl shadow-black/60">
               <Image
                 src="/screenshots/dashboard.png"
-                alt="FocusSmith dashboard with today's focus time, blocked distractions, an AI summary and a Focus Coach conversation"
+                alt="FocusSmith dashboard with today's focus time, blocked distractions, a summary of the day and a Focus Coach conversation"
                 width={2850}
                 height={3129}
                 priority
@@ -290,7 +290,7 @@ export default async function Home({ searchParams }: { searchParams: { deleted?:
               <h2 className="text-3xl font-bold sm:text-4xl">Simple pricing</h2>
               <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
                 Free to use for as long as you like. Pro is for people who want to see their focus over months, and lean
-                on the Focus Coach and AI summaries every day.
+                on the Focus Coach and daily summaries every day.
               </p>
             </div>
             <PricingCards signedIn={signedIn} />

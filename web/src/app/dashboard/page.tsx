@@ -197,7 +197,7 @@ export default function Dashboard() {
                   {formatFocusTime(data?.todayFocusMinutes || 0)}
                 </div>
                 <div className="text-sm text-muted-foreground">
-                  {data?.todaySessions || 0} sessions completed
+                  {data?.todaySessions || 0} {data?.todaySessions === 1 ? 'focus session' : 'focus sessions'}
                   {data && !data.isToday && ` · as of ${formatDayLabel(data.asOf)}`}
                 </div>
               </div>
@@ -231,10 +231,12 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          {/* AI Summary */}
+          {/* Day summary */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">AI Summary</CardTitle>
+              <CardTitle className="text-lg">
+                {data?.isToday === false ? "That Day's Summary" : "Today's Summary"}
+              </CardTitle>
             </CardHeader>
             <CardContent>
               {/* No inner scroll box: long summaries are clamped with a toggle,
@@ -275,7 +277,7 @@ export default function Dashboard() {
                     ? 'Generating…'
                     : aiSummary
                     ? 'Regenerate'
-                    : 'Generate AI Summary'}
+                    : 'Summarize my day'}
                 </button>
               </div>
               {plan === 'free' && BILLING_ENABLED && !aiError && (

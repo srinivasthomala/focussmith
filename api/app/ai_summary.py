@@ -53,6 +53,10 @@ def aggregate_stats(logs) -> DailyStats:
     )
 
 
+def _plural(n: int, word: str) -> str:
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
+
+
 def build_deterministic_summary(stats: DailyStats) -> str:
     """A respectable, zero-cost summary used as the fallback everywhere."""
     if stats.entry_count == 0:
@@ -64,15 +68,24 @@ def build_deterministic_summary(stats: DailyStats) -> str:
     hours, minutes = divmod(stats.total_minutes, 60)
     time_str = f"{hours}h {minutes}m" if hours else f"{minutes}m"
 
-    parts = [
-        f"You logged {time_str} of focused work across "
-        f"{stats.focus_sessions} session(s)."
-    ]
+    if stats.total_minutes > 0:
+        parts = [
+            f"You logged {time_str} of focused work across "
+            f"{_plural(stats.focus_sessions, 'session')}."
+        ]
+    elif stats.focus_sessions > 0:
+        # A session has started but none has finished yet.
+        parts = ["Your first focus session is under way."]
+    else:
+        parts = ["No focus time logged yet today."]
     if stats.distraction_attempts:
         parts.append(
-            f"You pushed past {stats.distraction_attempts} distraction(s) "
+            f"You pushed past {_plural(stats.distraction_attempts, 'distraction')} "
             "along the way."
         )
+    if stats.total_minutes == 0 and stats.focus_sessions > 0:
+        parts.append("Finish it and your minutes will show up here.")
+        return " ".join(parts)
     if stats.focus_sessions > 2:
         parts.append("Great consistency. Keep the streak alive tomorrow!")
     elif stats.focus_sessions > 0:
