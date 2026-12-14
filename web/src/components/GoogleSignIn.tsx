@@ -46,6 +46,11 @@ export default function GoogleSignIn({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [scriptReady, setScriptReady] = useState(false);
+  // Read at sign-in time, so a change to these never redraws the button.
+  const nextRef = useRef(next);
+  const onErrorRef = useRef(onError);
+  nextRef.current = next;
+  onErrorRef.current = onError;
 
   // The script may already be on the page after client-side navigation.
   useEffect(() => {
@@ -54,7 +59,11 @@ export default function GoogleSignIn({
 
   useEffect(() => {
     if (!scriptReady || !box.current || !window.google) return;
-    const el = box.current;
+    // Google draws its button a moment after renderButton, so clearing the
+    // box can miss it. Each run gets its own child, removed on cleanup.
+    const el = document.createElement('div');
+    box.current.appendChild(el);
+    const width = Math.min(400, Math.floor(box.current.getBoundingClientRect().width));
     let cancelled = false;
 
     makeNonce().then(([raw, hashed]) => {
@@ -71,13 +80,12 @@ export default function GoogleSignIn({
             nonce: raw,
           });
           if (error) {
-            onError(error.message);
+            onErrorRef.current(error.message);
             return;
           }
-          window.location.assign(next);
+          window.location.assign(nextRef.current);
         },
       });
-      el.innerHTML = '';
       window.google.accounts.id.renderButton(el, {
         type: 'standard',
         theme: 'filled_black',
@@ -86,14 +94,15 @@ export default function GoogleSignIn({
         shape: 'rectangular',
         logo_alignment: 'center',
         // Google caps the width at 400px.
-        width: Math.min(400, Math.floor(el.getBoundingClientRect().width)),
+        width,
       });
     });
 
     return () => {
       cancelled = true;
+      el.remove();
     };
-  }, [scriptReady, next, onError]);
+  }, [scriptReady]);
 
   return (
     <>
