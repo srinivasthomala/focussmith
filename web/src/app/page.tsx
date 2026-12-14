@@ -187,12 +187,12 @@ export default async function Home({ searchParams }: { searchParams: { deleted?:
 
             {/* The screenshot shows the cards and the top of the Focus Coach,
                 then fades out. */}
-            <div className="relative mx-auto mt-14 aspect-[2850/1703] max-w-5xl overflow-hidden rounded-xl border border-border shadow-2xl shadow-black/60">
+            <div className="relative mx-auto mt-14 aspect-[2850/1799] max-w-5xl overflow-hidden rounded-xl border border-border shadow-2xl shadow-black/60">
               <Image
-                src="/screenshots/dashboard-v2.png"
+                src="/screenshots/dashboard-v3.png"
                 alt="FocusSmith dashboard with today's focus time, blocked distractions, a summary of the day and a Focus Coach conversation"
                 width={2850}
-                height={1703}
+                height={1799}
                 priority
                 sizes="(min-width: 1024px) 1024px, 100vw"
                 className="absolute inset-x-0 top-0 h-auto w-full"

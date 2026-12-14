@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     description,
     url: '/',
     siteName: 'FocusSmith',
-    images: [{ url: '/screenshots/dashboard-v2.png', width: 2850, height: 1703 }],
+    images: [{ url: '/screenshots/dashboard-v3.png', width: 2850, height: 1799 }],
     type: 'website',
   },
   twitter: { card: 'summary_large_image' },
