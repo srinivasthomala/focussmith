@@ -59,6 +59,7 @@ export function FocusCoach() {
   const [enabled, setEnabled] = useState(true);
   const [busyAction, setBusyAction] = useState<number | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   // Restored history shouldn't scroll the page; only new replies should.
   const skipNextScroll = useRef(false);
 
@@ -106,11 +107,14 @@ export function FocusCoach() {
   useEffect(() => {
     if (turns.length === 0) return;
     if (skipNextScroll.current) {
+      // Restored history: show its latest turn inside the chat box, but
+      // don't move the page.
       skipNextScroll.current = false;
+      if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
       return;
     }
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, [turns]);
+  }, [turns, sending]);
 
   async function send(message: string) {
     const text = message.trim();
@@ -204,7 +208,13 @@ export function FocusCoach() {
         ) : (
           <>
             {turns.length > 0 && (
-              <div className="space-y-3 mb-4" aria-live="polite">
+              // Fixed height with its own scroll, so a long day of questions
+              // doesn't push the rest of the dashboard down.
+              <div
+                ref={listRef}
+                className="mb-4 max-h-[28rem] space-y-3 overflow-y-auto pr-1"
+                aria-live="polite"
+              >
                 {turns.map((turn, i) => (
                   <div key={i} className={turn.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
                     <div

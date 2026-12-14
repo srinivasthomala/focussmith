@@ -35,7 +35,7 @@ class Settings(BaseSettings):
     # Focus agent (POST /agent/chat). Haiku keeps a free tier affordable; a paid
     # tier can point AGENT_MODEL at a bigger model without code changes.
     agent_model: str = "claude-haiku-5-5"
-    agent_effort: str = "medium"  # low | medium | high | xhigh | max
+    agent_effort: str = "low"  # low | medium | high | xhigh | max. Lookups are simple; low answers faster.
     agent_daily_limit_per_user: int = 5  # questions per user per local day
     agent_daily_limit_global: int = 500  # hard ceiling per UTC day, all users
     agent_max_steps: int = 6  # Claude calls per question (tool round trips)
