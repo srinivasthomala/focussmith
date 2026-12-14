@@ -6,6 +6,7 @@ import { Nav } from '@/components/Nav';
 import { DeleteAccount } from '@/components/DeleteAccount';
 import { PlanCard } from '@/components/PlanCard';
 import { authedFetch } from '@/lib/api';
+import { EXTENSION_URL } from '@/lib/site';
 
 type BlockingMode = 'focus-only' | 'always';
 
@@ -157,6 +158,14 @@ export default function Settings() {
                 Connect the browser extension. Generate a key, then paste it into the
                 extension&apos;s options page so it can sync your activity to your account.
               </CardDescription>
+              <a
+                href={EXTENSION_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block pt-1 text-sm font-medium text-primary hover:underline"
+              >
+                Don&apos;t have the extension yet? Add FocusSmith to Chrome →
+              </a>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">

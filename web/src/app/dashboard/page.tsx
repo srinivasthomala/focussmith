@@ -9,6 +9,7 @@ import { HistoryCard } from '@/components/HistoryCard';
 import { ProBanner } from '@/components/ProBanner';
 import { authedFetch } from '@/lib/api';
 import { BILLING_ENABLED } from '@/lib/plans';
+import { EXTENSION_URL } from '@/lib/site';
 
 interface DashboardData {
   todayFocusMinutes: number;
@@ -170,12 +171,19 @@ export default function Dashboard() {
               Your dashboard stays empty until the FocusSmith extension is linked to your
               account. Generate an API key and paste it into the extension&apos;s options.
             </p>
-            <Link
-              href="/settings"
-              className="inline-block mt-2 text-sm font-medium text-primary hover:underline"
-            >
-              Generate an API key in Settings →
-            </Link>
+            <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm font-medium">
+              <a
+                href={EXTENSION_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline"
+              >
+                1. Add FocusSmith to Chrome →
+              </a>
+              <Link href="/settings" className="text-primary hover:underline">
+                2. Generate an API key in Settings →
+              </Link>
+            </div>
           </div>
         )}
 
