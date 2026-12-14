@@ -43,6 +43,11 @@ async function errorDetail(res: Response, fallback: string) {
   return fallback;
 }
 
+/** Replies are meant to be plain text; drop stray **bold** / __bold__ markers. */
+function stripMarkdown(text: string): string {
+  return text.replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1');
+}
+
 /** Chat with the FocusSmith agent. Changes it proposes need a Confirm click. */
 export function FocusCoach() {
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -209,7 +214,9 @@ export function FocusCoach() {
                           : `max-w-[85%] rounded-lg bg-muted px-3 py-2 text-sm ${turn.isError ? 'text-destructive' : ''}`
                       }
                     >
-                      <div className="whitespace-pre-wrap">{turn.text}</div>
+                      <div className="whitespace-pre-wrap">
+                        {turn.role === 'assistant' ? stripMarkdown(turn.text) : turn.text}
+                      </div>
                       {turn.actions?.map((a) => (
                         <div key={a.id} className="mt-2 rounded-md border border-border bg-card p-2">
                           <div className="text-xs font-medium">{a.summary}</div>
