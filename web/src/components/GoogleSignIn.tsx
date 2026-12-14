@@ -111,7 +111,9 @@ export default function GoogleSignIn({
         strategy="afterInteractive"
         onReady={() => setScriptReady(true)}
       />
-      <div ref={box} className="flex min-h-[44px] w-full justify-center" />
+      {/* Google's frame is a light page; on our dark color scheme the browser
+          would paint it an opaque white box around the button. */}
+      <div ref={box} className="flex min-h-[44px] w-full justify-center" style={{ colorScheme: 'light' }} />
     </>
   );
 }
