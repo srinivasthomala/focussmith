@@ -185,14 +185,14 @@ export default async function Home({ searchParams }: { searchParams: { deleted?:
             </div>
             <p className="mt-4 text-sm text-muted-foreground">Free to start, no card needed. Works in Chrome, Edge and Brave.</p>
 
-            {/* The screenshot runs from the cards down to the weekly chart; show
-                the cards and the Focus Coach, then fade out. */}
-            <div className="relative mx-auto mt-14 aspect-[2850/2150] max-w-5xl overflow-hidden rounded-xl border border-border shadow-2xl shadow-black/60">
+            {/* The screenshot shows the cards and the top of the Focus Coach,
+                then fades out. */}
+            <div className="relative mx-auto mt-14 aspect-[2850/1703] max-w-5xl overflow-hidden rounded-xl border border-border shadow-2xl shadow-black/60">
               <Image
-                src="/screenshots/dashboard.png"
+                src="/screenshots/dashboard-v2.png"
                 alt="FocusSmith dashboard with today's focus time, blocked distractions, a summary of the day and a Focus Coach conversation"
                 width={2850}
-                height={3129}
+                height={1703}
                 priority
                 sizes="(min-width: 1024px) 1024px, 100vw"
                 className="absolute inset-x-0 top-0 h-auto w-full"

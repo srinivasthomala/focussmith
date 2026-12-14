@@ -110,8 +110,17 @@ export function FocusCoach() {
       // Restored history: show its latest turn inside the chat box, but
       // don't move the page.
       skipNextScroll.current = false;
-      if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
-      return;
+      const toBottom = () => {
+        if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+      };
+      toBottom();
+      // Again once the rest of the dashboard has finished laying out.
+      const frame = requestAnimationFrame(() => requestAnimationFrame(toBottom));
+      const timer = setTimeout(toBottom, 400);
+      return () => {
+        cancelAnimationFrame(frame);
+        clearTimeout(timer);
+      };
     }
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [turns, sending]);
