@@ -183,7 +183,7 @@ export default async function Home({ searchParams }: { searchParams: { deleted?:
                 {signedIn ? 'Open your dashboard' : 'Create a free account'}
               </Link>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">Free to start, no card needed. Works in Chrome, Edge and Brave. Dashboard in light or dark.</p>
+            <p className="mt-4 text-sm text-muted-foreground">Free to start, no card needed. Works in Chrome, Edge and Brave. Light and dark themes.</p>
 
             {/* The screenshot shows the cards and the top of the Focus Coach,
                 then fades out. */}
