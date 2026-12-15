@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 import { formatDate, getPosts } from '@/lib/blog';
@@ -22,17 +23,24 @@ export default function BlogIndex() {
         <div className="mt-12 space-y-10">
           {posts.length === 0 && <p className="text-muted-foreground">The first posts are on their way.</p>}
           {posts.map((p) => (
-            <article key={p.slug}>
-              <div className="text-sm text-muted-foreground">
-                {formatDate(p.date)} · {p.readingMinutes} min read
-                {p.draft && <span className="ml-2 rounded bg-destructive px-1.5 text-xs text-destructive-foreground">DRAFT</span>}
-              </div>
-              <h2 className="mt-1 text-2xl font-semibold">
-                <Link href={`/blog/${p.slug}`} className="hover:text-primary">
-                  {p.title}
-                </Link>
-              </h2>
-              <p className="mt-2 text-muted-foreground">{p.description}</p>
+            <article key={p.slug} className="group">
+              <Link href={`/blog/${p.slug}`} className="block">
+                {p.image && (
+                  <Image
+                    src={p.image}
+                    alt={p.imageAlt}
+                    width={1200}
+                    height={630}
+                    className="mb-4 w-full rounded-xl border border-border transition-opacity group-hover:opacity-90"
+                  />
+                )}
+                <div className="text-sm text-muted-foreground">
+                  {formatDate(p.date)} · <strong className="font-semibold text-foreground">{p.readingMinutes} min read</strong>
+                  {p.draft && <span className="ml-2 rounded bg-destructive px-1.5 text-xs text-destructive-foreground">DRAFT</span>}
+                </div>
+                <h2 className="mt-1 text-2xl font-semibold group-hover:text-primary">{p.title}</h2>
+                <p className="mt-2 text-muted-foreground">{p.description}</p>
+              </Link>
             </article>
           ))}
         </div>

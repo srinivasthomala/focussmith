@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
@@ -27,8 +28,14 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
       publishedTime: post.date,
       modifiedTime: post.updated || post.date,
       authors: [AUTHOR],
+      ...(post.image && { images: [{ url: post.image, width: 1200, height: 630, alt: post.imageAlt }] }),
     },
-    twitter: { card: 'summary_large_image', title: post.title, description: post.description },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description: post.description,
+      ...(post.image && { images: [post.image] }),
+    },
   };
 }
 
@@ -47,6 +54,7 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
     author: { '@type': 'Person', name: AUTHOR },
     publisher: { '@type': 'Organization', name: 'FocusSmith', url: 'https://focussmith.com' },
     mainEntityOfPage: `https://focussmith.com/blog/${post.slug}`,
+    ...(post.image && { image: `https://focussmith.com${post.image}` }),
   };
 
   return (
@@ -60,9 +68,21 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
         <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">{post.title}</h1>
         <div className="mt-4 text-sm text-muted-foreground">
           By {AUTHOR} · {formatDate(post.date)}
-          {post.updated && <> · Updated {formatDate(post.updated)}</>} · {post.readingMinutes} min read
+          {post.updated && <> · Updated {formatDate(post.updated)}</>} ·{' '}
+          <strong className="font-semibold text-foreground">{post.readingMinutes} min read</strong>
           {post.draft && <span className="ml-2 rounded bg-destructive px-1.5 text-xs text-destructive-foreground">DRAFT</span>}
         </div>
+
+        {post.image && (
+          <Image
+            src={post.image}
+            alt={post.imageAlt}
+            width={1200}
+            height={630}
+            priority
+            className="mt-8 w-full rounded-xl border border-border"
+          />
+        )}
 
         <article
           className="prose prose-lg mt-10 max-w-none prose-headings:font-semibold prose-h2:mt-12 prose-table:text-base"

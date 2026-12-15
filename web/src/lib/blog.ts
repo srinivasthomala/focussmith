@@ -7,6 +7,9 @@
 //   description: One or two sentences for Google and link previews.
 //   date: 2026-12-16
 //   updated: 2026-12-20        (optional)
+//   image: /blog/how-to-block-websites-on-chrome.png   (cover picture, required
+//          to publish; make one with scripts/blog_cover.py)
+//   imageAlt: What the picture shows, in one sentence.
 //   draft: true                (optional: only shown when running locally)
 //   ---
 
@@ -27,6 +30,8 @@ export interface PostMeta {
   updated?: string;
   draft: boolean;
   readingMinutes: number;
+  image?: string; // path under web/public, e.g. /blog/<slug>.png
+  imageAlt: string;
 }
 
 export interface Post extends PostMeta {
@@ -51,14 +56,26 @@ function toMeta(file: string, meta: Record<string, string>, body: string): PostM
     if (!meta[key]) throw new Error(`${file}: "${key}" is missing from the header`);
   }
   const words = body.split(/\s+/).filter(Boolean).length;
+  const draft = meta.draft === 'true';
+  const image = meta.image || undefined;
+  if (image) {
+    if (!image.startsWith('/') || !fs.existsSync(path.join(process.cwd(), 'public', image))) {
+      throw new Error(`${file}: image ${image} not found in web/public`);
+    }
+  } else if (!draft) {
+    // Every published post has at least one picture: its cover.
+    throw new Error(`${file}: add an "image:" cover before publishing (scripts/blog_cover.py makes one)`);
+  }
   return {
     slug,
     title: meta.title,
     description: meta.description,
     date: meta.date,
     updated: meta.updated || undefined,
-    draft: meta.draft === 'true',
+    draft,
     readingMinutes: Math.max(1, Math.round(words / 220)),
+    image,
+    imageAlt: meta.imageAlt || meta.title,
   };
 }
 

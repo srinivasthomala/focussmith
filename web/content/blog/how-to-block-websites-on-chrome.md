@@ -2,6 +2,8 @@
 title: How to block websites on Chrome (3 free ways that work)
 description: Chrome has no built-in website blocker. Here are three free ways to block sites like YouTube or Instagram, with the steps for each and when to use which.
 date: 2026-12-15
+image: /blog/how-to-block-websites-on-chrome.png
+imageAlt: The FocusSmith Site Blocked page that appears when you open a blocked site during a focus session.
 ---
 
 You open a new tab to look something up, and twenty minutes later you are deep in YouTube. Blocking the site is the obvious fix, so you go looking for the setting in Chrome. There isn't one.
