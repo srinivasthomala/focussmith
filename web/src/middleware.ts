@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { safeNextPath } from '@/lib/next-path';
 
-const PROTECTED = ['/dashboard', '/settings'];
+const PROTECTED = ['/dashboard', '/settings', '/connect'];
 
 export async function middleware(request: NextRequest) {
   // Supabase sends sign-ins back to the Site URL (the home page) when the
@@ -52,6 +52,8 @@ export async function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     url.search = `?next=${encodeURIComponent(request.nextUrl.pathname)}`;
+    // People arriving from a fresh extension install are almost always new.
+    if (request.nextUrl.pathname.startsWith('/connect')) url.search += '&mode=signup';
     return NextResponse.redirect(url);
   }
 
@@ -59,5 +61,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/dashboard/:path*', '/settings/:path*', '/login'],
+  matcher: ['/', '/dashboard/:path*', '/settings/:path*', '/connect', '/login'],
 };

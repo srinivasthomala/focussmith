@@ -55,6 +55,8 @@
     .num { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 50%; background: #34d3c0; color: #03110f; font-size: 13px; }
     .button-link { display: inline-block; padding: 10px 18px; background: #34d3c0; color: #03110f; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; }
     .button-link:hover { background: #2bbcab; }
+    .manual { margin-top: 20px; font-size: 13px; color: #9aa5a3; }
+    .manual summary { cursor: pointer; }
     .links { margin-top: 28px; padding-top: 16px; border-top: 1px solid #2a3437; }
   </style>
 </head>
@@ -67,18 +69,19 @@
     </p>
 
     <div class="step">
-      <div class="step-title"><span class="num">1</span> Get your key</div>
-      <p>Sign in (or create a free account). The Settings page opens, where you click <strong>Generate key</strong> and copy it.</p>
-      <a href="#" class="web-link button-link" data-path="/settings">Get your key ↗</a>
-    </div>
-
-    <div class="step">
-      <div class="step-title"><span class="num">2</span> Paste it here</div>
-      <label for="apiKey">Your key</label>
-      <input id="apiKey" type="text" placeholder="fs_..." autocomplete="off" spellcheck="false" />
-      <button id="save">Connect</button>
+      <div class="step-title">Connect in one click</div>
+      <p>Sign in or create a free account on focussmith.com. This extension connects by itself, with nothing to copy.</p>
+      <a href="#" id="connectBtn" class="button-link">Connect my account ↗</a>
       <div id="status" class="status"></div>
     </div>
+
+    <details class="manual">
+      <summary>Connect with a key instead</summary>
+      <p>For browsers where one-click connect doesn't work. In <a href="#" class="web-link" data-path="/settings">Settings</a>, open "Connect with a key instead", create a key and paste it here.</p>
+      <label for="apiKey">Your key</label>
+      <input id="apiKey" type="text" placeholder="fs_..." autocomplete="off" spellcheck="false" />
+      <button id="save">Save key</button>
+    </details>
 
     <p class="links">
       <a href="#" class="web-link" data-path="/dashboard">Dashboard</a> ·

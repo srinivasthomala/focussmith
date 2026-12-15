@@ -12,6 +12,24 @@ document.querySelectorAll('.web-link').forEach((link) => {
   link.rel = 'noopener';
 });
 
+// One click: the website signs the user in and sends this extension a key.
+document.getElementById('connectBtn').addEventListener('click', (e) => {
+  e.preventDefault();
+  chrome.tabs.create({ url: `${FOCUSSMITH_WEB_URL}/connect` });
+});
+
+// Update the status line when the website connects this extension.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && (changes.apiKey || changes.accountEmail)) {
+    chrome.storage.local.get(['apiKey', 'accountEmail'], (r) => {
+      if (r.apiKey) {
+        input.value = r.apiKey;
+        showStatus(connectedMessage(r.accountEmail), 'ok');
+      }
+    });
+  }
+});
+
 function showStatus(message, kind) {
   status.textContent = message;
   status.className = `status ${kind}`;
@@ -67,7 +85,7 @@ chrome.storage.local.get(['apiKey'], async (result) => {
   showStatus('Checking connection...', 'muted');
   const state = await checkKey(result.apiKey);
   if (state === 'ok') showStatus(connectedMessage(await accountEmail(result.apiKey)), 'ok');
-  else if (state === 'invalid') showStatus('This key no longer works. Generate a new one and paste it here.', 'err');
+  else if (state === 'invalid') showStatus('Your account no longer accepts this connection. Click "Connect my account" to reconnect.', 'err');
   else showStatus('Saved, but the server could not be reached. It will retry automatically.', 'muted');
 });
 

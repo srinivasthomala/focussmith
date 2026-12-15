@@ -6,7 +6,7 @@ import { Nav } from '@/components/Nav';
 import { DeleteAccount } from '@/components/DeleteAccount';
 import { PlanCard } from '@/components/PlanCard';
 import { authedFetch } from '@/lib/api';
-import { EXTENSION_URL } from '@/lib/site';
+import { ExtensionConnect } from '@/components/ExtensionConnect';
 
 type BlockingMode = 'focus-only' | 'always';
 
@@ -148,33 +148,37 @@ export default function Settings() {
         </div>
 
         <div className="space-y-6">
+          {/* Browser extension: one-click connect */}
+          <Card>
+            <CardContent className="pt-6">
+              <ExtensionConnect variant="card" onLinked={loadKeys} />
+            </CardContent>
+          </Card>
+
           <PlanCard />
 
-          {/* API Keys */}
+          {/* Connected browsers (one key each) */}
           <Card>
             <CardHeader>
-              <CardTitle>API Keys</CardTitle>
+              <CardTitle>Connected browsers</CardTitle>
               <CardDescription>
-                Connect the browser extension. Generate a key, then paste it into the
-                extension&apos;s options page so it can sync your activity to your account.
+                Each browser you connect gets its own access. Remove one to disconnect it.
               </CardDescription>
-              <a
-                href={EXTENSION_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block pt-1 text-sm font-medium text-primary hover:underline"
-              >
-                Don&apos;t have the extension yet? Add FocusSmith to Chrome →
-              </a>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <div className="flex space-x-2">
+                <details className="text-sm">
+                  <summary className="cursor-pointer text-muted-foreground">Connect with a key instead</summary>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Only needed where one-click connect doesn&apos;t work. Create a key, then paste it into the
+                    extension&apos;s setup page under &quot;Connect with a key instead&quot;.
+                  </p>
+                <div className="mt-3 flex space-x-2">
                   <input
                     type="text"
                     value={label}
                     onChange={(e) => setLabel(e.target.value)}
-                    placeholder="Label (e.g. My laptop)"
+                    placeholder="Name (e.g. Work laptop)"
                     className="flex-1 px-3 py-2 bg-background border border-input rounded-md
                              text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                   />
@@ -184,7 +188,7 @@ export default function Settings() {
                     className="px-4 py-2 bg-primary text-primary-foreground rounded-md
                              text-sm font-medium hover:bg-primary/90 disabled:opacity-50 transition-colors"
                   >
-                    {creating ? 'Generating…' : 'Generate key'}
+                    {creating ? 'Creating…' : 'Create key'}
                   </button>
                 </div>
 
@@ -193,7 +197,7 @@ export default function Settings() {
                 {newKey && (
                   <div className="p-3 bg-card border border-border rounded-md space-y-2">
                     <div className="text-xs text-muted-foreground">
-                      Copy this key now — you won&apos;t be able to see it again.
+                      Copy this key now. You won&apos;t be able to see it again.
                     </div>
                     <div className="flex items-center gap-2">
                       <code className="flex-1 text-xs break-all text-foreground">{newKey}</code>
@@ -206,11 +210,12 @@ export default function Settings() {
                     </div>
                   </div>
                 )}
+                </details>
 
                 <div className="space-y-2">
                   {keys.length === 0 ? (
                     <div className="text-sm text-muted-foreground py-2">
-                      No API keys yet. Generate one to connect a device.
+                      No browsers connected yet.
                     </div>
                   ) : (
                     keys.map((k) => (
@@ -220,7 +225,7 @@ export default function Settings() {
                       >
                         <div className="min-w-0">
                           <div className="text-sm font-medium truncate">
-                            {k.label || 'Untitled key'}
+                            {k.label || 'Browser'}
                           </div>
                           <div className="text-xs text-muted-foreground">
                             {k.prefix}… · {k.lastUsedAt ? 'last used recently' : 'never used'}
@@ -230,7 +235,7 @@ export default function Settings() {
                           onClick={() => revokeKey(k.id)}
                           className="text-destructive hover:text-destructive/80 text-sm font-medium transition-colors"
                         >
-                          Revoke
+                          Remove
                         </button>
                       </div>
                     ))

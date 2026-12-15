@@ -57,7 +57,7 @@ function updateUI(status) {
     selectMinutes(status.lastDuration || 25);
   }
 
-  $('connectBanner').style.display = status.hasApiKey ? 'none' : 'block';
+  renderConnectBanner(status.hasApiKey, status.keyRejected);
   renderAccount(status.hasApiKey, status.accountEmail, status.accountPlan);
   distractionCount.textContent = status.distractionAttempts || 0;
   renderBlocklist(status.blocklist);
@@ -66,6 +66,16 @@ function updateUI(status) {
 }
 
 // ---- Connected account -------------------------------------------------------------
+
+// Not connected, or the account no longer accepts this extension's key.
+function renderConnectBanner(hasApiKey, keyRejected) {
+  $('connectBanner').style.display = hasApiKey && !keyRejected ? 'none' : 'block';
+  $('connectText').textContent = keyRejected
+    ? 'This extension was disconnected from your account. '
+    : "Your sessions aren't syncing yet. ";
+  $('connectLink').textContent = keyRejected ? 'Reconnect in one click' : 'Connect your free account';
+  $('connectTail').textContent = keyRejected ? '.' : ' to see your stats and use the Focus Coach.';
+}
 
 function renderAccount(hasApiKey, email, plan) {
   const line = $('accountLine');
@@ -258,10 +268,10 @@ $('optionsLink').addEventListener('click', (e) => {
   window.close();
 });
 
+// The website's connect page signs the user in and links this extension.
 $('connectLink').addEventListener('click', (e) => {
   e.preventDefault();
-  chrome.runtime.openOptionsPage();
-  window.close();
+  openTab(`${FOCUSSMITH_WEB_URL}/connect`);
 });
 
 // ---- Blocklist -----------------------------------------------------------------
@@ -308,8 +318,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes.distractionAttempts) {
     distractionCount.textContent = changes.distractionAttempts.newValue || 0;
   }
-  if (changes.apiKey) {
-    $('connectBanner').style.display = changes.apiKey.newValue ? 'none' : 'block';
+  if (changes.apiKey || changes.keyRejected) {
+    chrome.storage.local.get(['apiKey', 'keyRejected'], (r) => renderConnectBanner(Boolean(r.apiKey), Boolean(r.keyRejected)));
   }
   if (changes.accountEmail || changes.apiKey) {
     chrome.storage.local.get(['apiKey', 'accountEmail'], (r) => renderAccount(Boolean(r.apiKey), r.accountEmail));

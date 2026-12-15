@@ -40,9 +40,10 @@ function getApiBaseUrl() {
 chrome.runtime.onInstalled.addListener((details) => {
   console.log('FocusSmith installed');
 
-  // First install: open the setup page so new users can connect their account.
+  // First install: open the website's connect page. It signs the user in and
+  // hands this extension a key, so there is nothing to copy or paste.
   if (details.reason === 'install') {
-    chrome.runtime.openOptionsPage();
+    chrome.tabs.create({ url: `${FOCUSSMITH_WEB_URL}/connect?from=install` });
   }
 
   loadState().then(() => {
@@ -155,6 +156,7 @@ async function handleMessage(request, sendResponse) {
         lastDuration,
         lastCompleted: recentCompletion(),
         hasApiKey: Boolean(await getApiKey()),
+        keyRejected: await getKeyRejected(),
         accountEmail: await getAccountEmail(),
         accountPlan: await getAccountPlan(),
       });
@@ -377,6 +379,10 @@ async function sendLogsToBackend() {
         console.log(`Sent ${logsToSend.length} logs to backend`);
         continue;
       }
+      if (response.status === 401) {
+        // Revoked key or deleted account: keep the logs for the next account.
+        await setKeyRejected(true);
+      }
       if (response.status === 400 || response.status === 422) {
         // The server rejected the data itself; retrying the same batch would
         // fail forever and block everything queued behind it.
@@ -415,9 +421,14 @@ async function fetchSettings() {
     const response = await fetch(`${apiBaseUrl}/settings`, {
       headers: { 'Authorization': `Bearer ${apiKey}` },
     });
+    if (response.status === 401) {
+      await setKeyRejected(true);
+      return;
+    }
     if (!response.ok) {
       return;
     }
+    await setKeyRejected(false);
     const data = await response.json();
     if (Array.isArray(data.blocklist)) {
       blocklist = normalizeBlocklist(data.blocklist);
@@ -482,7 +493,9 @@ async function refreshAccount(force = false) {
     if (response.status === 401) {
       await setAccountEmail('');
       await setAccountPlan('free');
+      await setKeyRejected(true);
     } else if (response.ok) {
+      await setKeyRejected(false);
       const data = await response.json();
       await setAccountEmail(data.email || '');
       await setAccountPlan(data.plan === 'pro' ? 'pro' : 'free');
@@ -495,9 +508,88 @@ async function refreshAccount(force = false) {
 // A new or removed key means a different (or no) account.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.apiKey) {
+    setKeyRejected(false);
     setAccountEmail('').then(() => refreshAccount(true));
   }
 });
+
+// True once the API has refused the saved key (revoked key, deleted account).
+// The popup then asks the user to reconnect.
+function getKeyRejected() {
+  return new Promise((resolve) => {
+    chrome.storage.local.get(['keyRejected'], (r) => resolve(Boolean(r.keyRejected)));
+  });
+}
+
+function setKeyRejected(value) {
+  return new Promise((resolve) => chrome.storage.local.set({ keyRejected: Boolean(value) }, resolve));
+}
+
+// ---- One-click connect from focussmith.com ----------------------------------------
+// The website's /connect page (signed in) creates a key and sends it here, so
+// users never copy or paste one. Only pages on focussmith.com can reach this
+// (manifest externally_connectable), and the origin is checked again below.
+
+const CONNECT_ORIGINS = new Set([FOCUSSMITH_WEB_URL, FOCUSSMITH_WEB_URL.replace('://', '://www.')]);
+const KEY_PREFIX_LENGTH = 11; // matches the prefix the dashboard lists for each key
+
+chrome.runtime.onMessageExternal.addListener((request, sender, sendResponse) => {
+  const origin = sender.origin || (sender.url ? new URL(sender.url).origin : '');
+  if (!CONNECT_ORIGINS.has(origin)) {
+    sendResponse({ ok: false, error: 'forbidden' });
+    return false;
+  }
+  handleExternalMessage(request || {}).then(sendResponse, (error) => {
+    sendResponse({ ok: false, error: error.message || 'failed' });
+  });
+  return true;
+});
+
+async function handleExternalMessage(request) {
+  if (request.action === 'ping') {
+    const apiKey = await getApiKey();
+    return {
+      ok: true,
+      version: chrome.runtime.getManifest().version,
+      hasKey: Boolean(apiKey),
+      keyRejected: apiKey ? await getKeyRejected() : false,
+      // Only the public prefix, never the key itself.
+      keyPrefix: apiKey ? apiKey.slice(0, KEY_PREFIX_LENGTH) : '',
+      email: await getAccountEmail(),
+    };
+  }
+
+  if (request.action === 'connect') {
+    const apiKey = String(request.apiKey || '').trim();
+    if (!/^(fs|ff)_[A-Za-z0-9_-]{20,}$/.test(apiKey)) {
+      return { ok: false, error: 'bad-key' };
+    }
+    // Check the key before saving it, and learn which account it belongs to.
+    let me = null;
+    try {
+      const response = await fetch(`${await getApiBaseUrl()}/me`, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+      });
+      if (response.status === 401) return { ok: false, error: 'invalid' };
+      if (response.ok) me = await response.json();
+    } catch (error) {
+      // The site created this key moments ago, so save it and verify later.
+    }
+    await new Promise((resolve) => chrome.storage.local.set({ apiKey }, resolve));
+    await setKeyRejected(false);
+    if (me) {
+      await setAccountEmail(me.email || '');
+      await setAccountPlan(me.plan === 'pro' ? 'pro' : 'free');
+      lastAccountCheck = Date.now();
+    }
+    await ensureStateLoaded();
+    fetchSettings();
+    sendLogsToBackend();
+    return { ok: true, email: me ? me.email || '' : '', verified: Boolean(me) };
+  }
+
+  return { ok: false, error: 'unknown-action' };
+}
 
 // Switch between blocking only during sessions and blocking all the time.
 // With an account, the change is saved there (the dashboard is the source of

@@ -9,7 +9,7 @@ import { HistoryCard } from '@/components/HistoryCard';
 import { ProBanner } from '@/components/ProBanner';
 import { authedFetch } from '@/lib/api';
 import { BILLING_ENABLED } from '@/lib/plans';
-import { EXTENSION_URL } from '@/lib/site';
+import { ExtensionConnect } from '@/components/ExtensionConnect';
 
 interface DashboardData {
   todayFocusMinutes: number;
@@ -163,29 +163,8 @@ export default function Dashboard() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <h1 className="text-3xl font-bold mb-8">Your Dashboard</h1>
 
-        {/* Onboarding: shown until the user connects the browser extension. */}
-        {hasApiKeys === false && (
-          <div className="mb-8 rounded-lg border border-primary/30 bg-primary/5 p-4">
-            <div className="font-medium">Connect the browser extension to start tracking</div>
-            <p className="text-sm text-muted-foreground mt-1">
-              Your dashboard stays empty until the FocusSmith extension is linked to your
-              account. Generate an API key and paste it into the extension&apos;s options.
-            </p>
-            <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm font-medium">
-              <a
-                href={EXTENSION_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                1. Add FocusSmith to Chrome →
-              </a>
-              <Link href="/settings" className="text-primary hover:underline">
-                2. Generate an API key in Settings →
-              </Link>
-            </div>
-          </div>
-        )}
+        {/* Onboarding: add or connect the extension (one click), or reconnect it. */}
+        <ExtensionConnect variant="banner" hasKeys={hasApiKeys} onLinked={() => setHasApiKeys(true)} />
 
         {/* Pro reminder, once the extension is connected (onboarding comes first). */}
         {hasApiKeys === true && <ProBanner plan={plan} />}
