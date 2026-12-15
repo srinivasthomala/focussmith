@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AccountMenu } from '@/components/AccountMenu';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { BILLING_ENABLED } from '@/lib/plans';
 
 /** Top bar for the signed-in app pages (dashboard, settings). */
@@ -38,6 +39,7 @@ export function Nav() {
                 Upgrade<span className="hidden sm:inline">&nbsp;to Pro</span>
               </Link>
             )}
+            <ThemeToggle />
             <AccountMenu syncEmail onPlan={setPlan} />
           </div>
         </div>

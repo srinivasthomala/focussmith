@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AccountMenu } from '@/components/AccountMenu';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { EXTENSION_CTA, EXTENSION_URL } from '@/lib/site';
 
 const LINKS = [
@@ -37,6 +38,7 @@ export function SiteNav({ signedIn, showBlog = false }: { signedIn: boolean; sho
           </Link>
         );
       })}
+      <ThemeToggle />
       {!signedIn && (
         <Link href="/login" className="text-muted-foreground transition-colors hover:text-foreground">
           Sign in

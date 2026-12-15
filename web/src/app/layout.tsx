@@ -22,13 +22,21 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 
+// Saved choice ('light' or 'dark' from the theme button), else the system's.
+const THEME_SCRIPT = `try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.classList.toggle('dark',t==='dark')}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
+    // The theme class is set before paint by the script below, so the server
+    // markup (no class) and the browser's can differ: hence suppressHydrationWarning.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className={inter.className}>{children}</body>
     </html>
   );

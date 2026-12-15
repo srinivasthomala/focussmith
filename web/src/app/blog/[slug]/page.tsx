@@ -65,7 +65,7 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
         </div>
 
         <article
-          className="prose prose-invert mt-10 max-w-none prose-headings:font-semibold prose-a:text-primary prose-code:before:content-none prose-code:after:content-none"
+          className="prose prose-lg mt-10 max-w-none prose-headings:font-semibold prose-h2:mt-12 prose-table:text-base"
           dangerouslySetInnerHTML={{ __html: post.html }}
         />
 

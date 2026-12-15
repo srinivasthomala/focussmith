@@ -38,8 +38,8 @@ const features = [
 ];
 
 const steps = [
-  { n: '1', title: 'Add the extension', body: 'Install FocusSmith in Chrome. It opens a short setup page.' },
-  { n: '2', title: 'Create a free account', body: 'Sign up with email or Google, then connect the extension with one key.' },
+  { n: '1', title: 'Add the extension', body: 'Install FocusSmith in Chrome. It opens focussmith.com for you.' },
+  { n: '2', title: 'Create a free account', body: 'Sign up with email or Google. The extension connects to your account by itself.' },
   { n: '3', title: 'Start a session', body: 'Pick a length and work. Blocked sites stay closed until the timer ends.' },
 ];
 
@@ -72,7 +72,7 @@ const faqs = [
 
 function PopupMockup() {
   return (
-    <div className="w-[300px] rounded-xl border border-border bg-[#0f172a] p-5 shadow-2xl shadow-black/50">
+    <div className="w-[300px] rounded-xl border border-border bg-[#0f172a] p-5 shadow-2xl shadow-slate-900/15 dark:shadow-black/50">
       <div className="mb-4 flex items-baseline justify-between">
         <span className="bg-gradient-to-r from-teal-500 to-cyan-500 bg-clip-text text-lg font-bold text-transparent">
           FocusSmith
@@ -112,7 +112,7 @@ function PopupMockup() {
 
 function CoachMockup() {
   return (
-    <div className="w-full max-w-md rounded-xl border border-border bg-card p-5 shadow-2xl shadow-black/50">
+    <div className="w-full max-w-md rounded-xl border border-border bg-card p-5 shadow-2xl shadow-slate-900/15 dark:shadow-black/50">
       <div className="text-lg font-bold">Focus Coach</div>
       <div className="mb-4 text-xs text-muted-foreground">Ask about your focus data, or ask it to change what gets blocked.</div>
       <div className="space-y-3 text-sm">
@@ -187,7 +187,7 @@ export default async function Home({ searchParams }: { searchParams: { deleted?:
 
             {/* The screenshot shows the cards and the top of the Focus Coach,
                 then fades out. */}
-            <div className="relative mx-auto mt-14 aspect-[2850/1799] max-w-5xl overflow-hidden rounded-xl border border-border shadow-2xl shadow-black/60">
+            <div className="relative mx-auto mt-14 aspect-[2850/1799] max-w-5xl overflow-hidden rounded-xl border border-border shadow-2xl shadow-slate-900/15 dark:shadow-black/60">
               <Image
                 src="/screenshots/dashboard-v3.png"
                 alt="FocusSmith dashboard with today's focus time, blocked distractions, a summary of the day and a Focus Coach conversation"
@@ -259,7 +259,7 @@ export default async function Home({ searchParams }: { searchParams: { deleted?:
                 you away most. Your last 7 days are free, and Pro goes back a full year.
               </p>
             </div>
-            <div className="mx-auto mt-10 max-w-5xl shadow-2xl shadow-black/50">
+            <div className="mx-auto mt-10 max-w-5xl shadow-2xl shadow-slate-900/15 dark:shadow-black/50">
               <HistoryShowcase />
             </div>
           </div>

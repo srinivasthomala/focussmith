@@ -4,7 +4,32 @@
 
 @layer base {
   :root {
-    /* The app is dark-only: render native scrollbars and form controls dark. */
+    /* Light theme. Dark is the .dark class below; the choice is made before
+       paint by the script in layout.tsx (saved choice, else the system's). */
+    color-scheme: light;
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --card: 210 40% 98%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 175 77% 26%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 94%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 40%;
+    --accent: 175 77% 26%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 88%;
+    --input: 214 32% 88%;
+    --ring: 175 77% 26%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
     color-scheme: dark;
     --background: 224 71% 4%;
     --foreground: 213 31% 91%;
