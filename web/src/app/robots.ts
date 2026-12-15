@@ -5,8 +5,10 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      // Signed-in app pages, the sign-in flow and the API proxy have nothing to index.
-      disallow: ['/dashboard', '/settings', '/login', '/auth/', '/api/'],
+      // The API proxy has nothing to crawl. App and sign-in pages are not blocked
+      // here on purpose: they send X-Robots-Tag: noindex (next.config.js), which
+      // crawlers can only see if they are allowed to fetch the page.
+      disallow: ['/api/'],
     },
     sitemap: 'https://focussmith.com/sitemap.xml',
     host: 'https://focussmith.com',

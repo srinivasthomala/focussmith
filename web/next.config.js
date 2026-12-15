@@ -10,6 +10,15 @@ const nextConfig = {
     // header's Blog link), so ship them with every server function.
     outputFileTracingIncludes: { '/**/*': ['./content/blog/**/*'] },
   },
+  // Signed-in and sign-in pages stay out of Google. robots.txt lets crawlers
+  // reach them so they can see this header and drop any old listing.
+  async headers() {
+    const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
+    return ['/login', '/dashboard/:path*', '/settings/:path*', '/connect', '/auth/:path*'].map((source) => ({
+      source,
+      headers: noindex,
+    }));
+  },
   async rewrites() {
     return [
       {
