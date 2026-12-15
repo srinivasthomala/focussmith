@@ -56,13 +56,13 @@ PRIVATE BY DESIGN
 • Delete your account and all its data at any time from Settings
 
 GETTING STARTED
-1. Install FocusSmith. A short setup page opens.
-2. Create a free account at focussmith.com and copy your key from Settings.
-3. Paste the key, add the sites you want to block, and start your first session.
+1. Install FocusSmith. focussmith.com opens in a new tab.
+2. Sign up free with email or Google. The extension connects to your account by itself, nothing to copy.
+3. Add the sites you want to block and start your first session.
 
 The timer works without an account. Choosing sites to block, your stats and the Focus Coach need a free account.
 
-Works in Chrome and other Chromium browsers, such as Edge and Brave.
+Works in Chrome and other Chromium browsers, such as Edge and Brave. Light and dark themes.
 
 Questions or feedback: focussmith.app@gmail.com
 Privacy policy: https://focussmith.com/privacy
