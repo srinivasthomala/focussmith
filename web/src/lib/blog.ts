@@ -1,0 +1,97 @@
+// Blog posts are Markdown files in web/content/blog. The file name is the URL
+// (how-to-block-websites-on-chrome.md -> /blog/how-to-block-websites-on-chrome).
+//
+// Each file starts with a small header:
+//   ---
+//   title: How to block websites on Chrome
+//   description: One or two sentences for Google and link previews.
+//   date: 2026-12-16
+//   updated: 2026-12-20        (optional)
+//   draft: true                (optional: only shown when running locally)
+//   ---
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { marked } from 'marked';
+
+const DIR = path.join(process.cwd(), 'content', 'blog');
+const SHOW_DRAFTS = process.env.NODE_ENV !== 'production';
+
+export const AUTHOR = 'Srinivas Thomala';
+
+export interface PostMeta {
+  slug: string;
+  title: string;
+  description: string;
+  date: string; // YYYY-MM-DD
+  updated?: string;
+  draft: boolean;
+  readingMinutes: number;
+}
+
+export interface Post extends PostMeta {
+  html: string;
+}
+
+function parse(file: string): { meta: Record<string, string>; body: string } {
+  const raw = fs.readFileSync(path.join(DIR, file), 'utf8').replace(/^\uFEFF/, '');
+  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(raw);
+  if (!match) throw new Error(`${file}: missing the --- header`);
+  const meta: Record<string, string> = {};
+  for (const line of match[1].split(/\r?\n/)) {
+    const i = line.indexOf(':');
+    if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^["']|["']$/g, '');
+  }
+  return { meta, body: match[2] };
+}
+
+function toMeta(file: string, meta: Record<string, string>, body: string): PostMeta {
+  const slug = file.replace(/\.md$/, '');
+  for (const key of ['title', 'description', 'date']) {
+    if (!meta[key]) throw new Error(`${file}: "${key}" is missing from the header`);
+  }
+  const words = body.split(/\s+/).filter(Boolean).length;
+  return {
+    slug,
+    title: meta.title,
+    description: meta.description,
+    date: meta.date,
+    updated: meta.updated || undefined,
+    draft: meta.draft === 'true',
+    readingMinutes: Math.max(1, Math.round(words / 220)),
+  };
+}
+
+function files(): string[] {
+  if (!fs.existsSync(DIR)) return [];
+  return fs.readdirSync(DIR).filter((f) => f.endsWith('.md'));
+}
+
+/** Published posts, newest first (drafts too when running locally). */
+export function getPosts(): PostMeta[] {
+  return files()
+    .map((f) => {
+      const { meta, body } = parse(f);
+      return toMeta(f, meta, body);
+    })
+    .filter((p) => SHOW_DRAFTS || !p.draft)
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function getPost(slug: string): Post | null {
+  const file = `${slug}.md`;
+  if (!/^[a-z0-9-]+$/.test(slug) || !files().includes(file)) return null;
+  const { meta, body } = parse(file);
+  const post = toMeta(file, meta, body);
+  if (post.draft && !SHOW_DRAFTS) return null;
+  return { ...post, html: marked.parse(body, { async: false }) as string };
+}
+
+export function formatDate(iso: string): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}

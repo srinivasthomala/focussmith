@@ -13,14 +13,17 @@ const LINKS = [
 ];
 
 /** Links and account area of the public header (landing, pricing, legal). */
-export function SiteNav({ signedIn }: { signedIn: boolean }) {
+export function SiteNav({ signedIn, showBlog = false }: { signedIn: boolean; showBlog?: boolean }) {
   const pathname = usePathname();
+  const links = showBlog
+    ? [...LINKS, { href: '/blog', label: 'Blog', className: 'hidden sm:inline' }]
+    : LINKS;
 
   return (
     <nav className="flex items-center gap-5 text-sm font-medium">
-      {LINKS.map((l) => {
+      {links.map((l) => {
         // Only real pages get highlighted; the # links are sections of "/".
-        const active = !l.href.includes('#') && pathname === l.href;
+        const active = !l.href.includes('#') && (pathname === l.href || pathname.startsWith(`${l.href}/`));
         return (
           <Link
             key={l.href}

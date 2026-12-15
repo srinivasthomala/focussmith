@@ -5,6 +5,11 @@
 const API_URL = process.env.API_URL || 'http://localhost:8000';
 
 const nextConfig = {
+  experimental: {
+    // Blog posts are read from web/content/blog at request time too (the
+    // header's Blog link), so ship them with every server function.
+    outputFileTracingIncludes: { '/**/*': ['./content/blog/**/*'] },
+  },
   async rewrites() {
     return [
       {

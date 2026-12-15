@@ -2,6 +2,10 @@ import Link from 'next/link';
 import { SiteNav } from '@/components/SiteNav';
 import { CONTACT_EMAIL, GITHUB_URL } from '@/lib/site';
 import { isSignedIn } from '@/lib/supabase/user';
+import { getPosts } from '@/lib/blog';
+
+// The Blog link appears once there is a post to read.
+const hasBlog = () => getPosts().length > 0;
 
 // Header and footer for the public pages (landing, privacy, terms).
 
@@ -13,7 +17,7 @@ export async function SiteHeader() {
         <Link href="/" className="text-xl font-bold text-primary">
           FocusSmith
         </Link>
-        <SiteNav signedIn={signedIn} />
+        <SiteNav signedIn={signedIn} showBlog={hasBlog()} />
       </div>
     </header>
   );
@@ -29,6 +33,7 @@ export async function SiteFooter() {
         </div>
         <div className="flex flex-wrap gap-5">
           <Link href="/pricing" className="hover:text-foreground">Pricing</Link>
+          {hasBlog() && <Link href="/blog" className="hover:text-foreground">Blog</Link>}
           <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
           <Link href="/terms" className="hover:text-foreground">Terms</Link>
           <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-foreground">
