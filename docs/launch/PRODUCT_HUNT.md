@@ -71,9 +71,9 @@ Product Hunt recommends 1270×760. The 1280×800 store screenshots are accepted 
 Post this as soon as the launch goes live. It's the most-read text on the page.
 
 ```
-Hi Product Hunt! I'm Srinivas, a software engineer and the maker of FocusSmith.
+Hi Product Hunt! I'm Srinivas, the maker of FocusSmith. I've been a software engineer for 7 years, most recently at Bloomberg, and long stretches of deep work are most of the job.
 
-I built it because of a habit I couldn't shake: I'd open a new tab to look something up, and twenty minutes later I'd be on YouTube. Blockers I tried either blocked a site forever (so I turned them off) or told me nothing about whether I was actually getting better.
+I built FocusSmith because of a habit I couldn't shake: I'd open a new tab to look something up, and twenty minutes later I'd be on YouTube. Blockers I tried either blocked a site forever (so I turned them off) or told me nothing about whether I was actually getting better.
 
 So FocusSmith does three things:
 
@@ -117,7 +117,7 @@ Would love your feedback: <Product Hunt link>
 ```
 Today I'm launching FocusSmith on Product Hunt.
 
-I kept losing 20 minutes at a time to "just one quick look" at YouTube, so I built a Chrome extension that blocks the sites you choose during focus sessions, and a dashboard that shows how your focus is really going. It also has an AI Focus Coach you can ask about your week.
+After 7 years as a software engineer, most recently at Bloomberg, I know how much good work depends on long stretches of focus. I still kept losing 20 minutes at a time to "just one quick look" at YouTube, so I built a Chrome extension that blocks the sites you choose during focus sessions, and a dashboard that shows how your focus is really going. It also has an AI Focus Coach you can ask about your week.
 
 It's free, and I'd really value your feedback, especially if you try it for a week: <Product Hunt link>
 ```
